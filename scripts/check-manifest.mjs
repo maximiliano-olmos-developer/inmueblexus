@@ -4,7 +4,7 @@ const path = process.argv[2] ?? 'extension/public/manifest.json';
 const m = JSON.parse(readFileSync(path, 'utf8')); const errors = [];
 if (m.manifest_version !== 3) errors.push('manifest_version debe ser 3');
 const perms = [...(m.permissions ?? [])].sort().join(',');
-if (perms !== 'activeTab,sidePanel,storage') errors.push(`permissions inesperados: ${perms}`);
+if (perms !== 'activeTab,scripting,sidePanel,storage') errors.push(`permissions inesperados: ${perms}`);
 if (m.host_permissions?.length) errors.push('no debe haber host_permissions (solo opcionales)');
 if (m.content_scripts) errors.push('no debe haber content_scripts');
 const opt = [...(m.optional_host_permissions ?? [])].sort().join(',');

@@ -31,3 +31,8 @@ dl { margin: 0; } .frow { display: grid; grid-template-columns: 38% 1fr; gap: 8p
 .report table { width: 100%; border-collapse: collapse; font-size: 12px; } .report th, .report td { text-align: left; padding: 6px 8px; border: 1px solid var(--line); vertical-align: top; } .report th { background: var(--bg); }
 .page { max-width: 600px; margin: 40px auto; padding: 0 16px; }
 @media print { body { background: #fff; } .no-print { display: none; } .report { padding: 0; max-width: none; } @page { margin: 16mm; } }
+.map { position: relative; height: 420px; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: #dfe6ee; touch-action: none; cursor: grab; user-select: none; }
+.map img { position: absolute; width: 256px; height: 256px; max-width: none; pointer-events: none; user-select: none; }
+.map .pin { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--red); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--red); pointer-events: none; }
+.mapbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; } .mapbar .btn { padding: 4px 10px; } .chk { display: inline-flex; gap: 4px; align-items: center; font-weight: 400; } .chk input { width: auto; }
+.small { font-size: 11px; }

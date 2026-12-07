@@ -20,7 +20,8 @@ Extensión + entrada manual + Catastro + expediente + informe PDF Basic y Profes
 | Expedientes locales | 1 | PROBADO LOCALMENTE | `chrome.storage.local`, máx. 100. |
 | Informe básico (HTML imprimible a PDF) | 4 | PROBADO LOCALMENTE | Se renderiza a HTML en pruebas; el PDF no se ha revisado visualmente. |
 | Búsqueda por dirección (Consulta_DNPLOC) | 2 | NOT IMPLEMENTED | |
-| Parcelas/edificios INSPIRE y mapa | 3 | NOT IMPLEMENTED | Fuente registrada, sin integrar. |
+| Parcelas/edificios INSPIRE | 3 | NOT IMPLEMENTED | Fuente registrada, sin integrar. |
+| Mapa de parcelas (WMS Catastro + ortofoto IGN) y clic -> referencia | 3 | IMPLEMENTADO (sin verificar contra servicios reales) | `MapView.tsx`, `geo.ts`; 4 pruebas de la parte pura. Sin probar en Chrome real. |
 | IGN, SIGPAC, INE, BOE, MITECO, AEMET | 2 | NOT IMPLEMENTED | Registradas como pendientes de investigar. |
 | Urbanismo, normativa, Canarias (Ley 4/2017) | 3 | NOT IMPLEMENTED | Requiere revisión jurídica. |
 | Cargas, deudas, nota simple | 3 | NOT IMPLEMENTED | Solo checklist. |

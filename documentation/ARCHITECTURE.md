@@ -17,7 +17,8 @@ El prompt propone Next.js, Supabase/PostGIS y colas. Para validar primero lo ese
 - Ningún dato sin estado ni evidencia. Un dato ausente es `unavailable` o `not_queried`, nunca vacío ni inventado.
 - Los fallos de una fuente no rompen el expediente.
 - Se guarda una copia de la respuesta original (`snapshots`) de cada consulta para trazabilidad.
-- La extensión no lee el contenido de las páginas visitadas ni el historial. `activeTab` solo se usa, a petición del usuario, para leer la URL de la pestaña activa.
+- Mapa (`components/MapView.tsx`, `core/geo.ts`): visor propio sin dependencias; teselas WMS como `<img>` (parcelas del Catastro y ortofoto PNOA del IGN) y clic -> `Consulta_RCCOOR` -> consulta de la parcela. Servicios y parámetros SIN verificar contra los reales.
+- La extensión no lee el historial ni lee páginas por su cuenta. `activeTab` y `scripting` solo se usan, a petición del usuario, para leer la URL de la pestaña activa y, solo en los cuatro portales admitidos, ejecutar una búsqueda local de la referencia catastral que devuelve únicamente las coincidencias (`pages/sidepanel.tsx: scanPage`).
 
 ## Evolución prevista
 Backend modular (Node/TS) + Supabase (Auth, PostgreSQL/PostGIS, Storage, RLS), cola de trabajos, motor PDF HTML+Playwright, Stripe, y reutilización de `core/` y `sources/` como paquetes compartidos.

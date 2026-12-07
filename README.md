@@ -37,4 +37,6 @@ npm test          # 30 pruebas unitarias
 
 ## Qué hace y qué no
 Hace: valida la referencia catastral; consulta Catastro (datos descriptivos y coordenadas); muestra cada dato con su fuente, fecha y estado; compara superficie declarada y catastral; checklist de documentación; expedientes guardados en el dispositivo; informe básico imprimible.
-No hace (todavía): leer el contenido de los portales, buscar por dirección, parcelas en mapa, urbanismo, cargas y deudas, reformas, inversión, cuentas, pagos, backend. Nada de esto se presenta como funcional.
+Incluye (sin verificar contra los servicios reales): pestaña Mapa con las parcelas del Catastro y clic para obtener la referencia.
+
+No hace (todavía): extraer precio, fotos o descripciones de los portales (solo se busca, bajo demanda, la referencia catastral en el texto visible), buscar por dirección, urbanismo, cargas y deudas, reformas, inversión, cuentas, pagos, backend. Nada de esto se presenta como funcional.

@@ -11,13 +11,14 @@ Descripción detallada:
 ```
 INMUEBLEXUS te ayuda a investigar un inmueble antes de decidir, desde el panel lateral de Chrome.
 
-• Escribe una referencia catastral (sale en el recibo del IBI) y consulta los datos descriptivos del Catastro y sus coordenadas.
+• Mapa de España con las parcelas del Catastro: haz clic en una parcela y obtén su referencia y sus datos (no incluye País Vasco ni Navarra).
+• Busca la referencia catastral en el anuncio abierto (Idealista, Fotocasa, Habitaclia, Pisos.com) cuando pulsas el botón, o escríbela (sale en el recibo del IBI), y consulta los datos descriptivos del Catastro y sus coordenadas.
 • Cada dato muestra su fuente, su fecha y su estado de verificación: oficial, declarado por ti, estimación o no disponible.
 • Compara la superficie que declaras con la del Catastro y avisa de las discrepancias.
 • Checklist de documentación a pedir y comprobar.
 • Guarda expedientes en tu dispositivo y genera un informe básico imprimible (guárdalo como PDF desde el navegador).
 
-Privacidad: sin cuenta, sin analítica, sin servidor propio. La extensión no lee el contenido de las páginas que visitas ni tu historial. El acceso al Catastro es opcional y se pide con un clic.
+Privacidad: sin cuenta, sin analítica, sin servidor propio. No lee tu historial. Solo si pulsas el botón, busca una referencia catastral en el texto visible del anuncio abierto, sin guardarlo ni enviarlo. El acceso al Catastro es opcional y se pide con un clic.
 
 Importante: los resultados son orientativos. No son una certificación, una tasación ni asesoramiento jurídico, y no acreditan cargas, legalidad ni viabilidad urbanística. Verifica siempre con documentación oficial.
 
@@ -32,13 +33,14 @@ Detailed description:
 ```
 INMUEBLEXUS helps you research a property before you decide, from Chrome's side panel.
 
-• Enter a cadastral reference and fetch the Cadastre's descriptive data and coordinates.
+• Map of Spain with Cadastre parcels: click a parcel to get its reference and data (Basque Country and Navarre are not included).
+• Search for the cadastral reference in the open listing (Idealista, Fotocasa, Habitaclia, Pisos.com) when you press the button, or type it, and fetch the Cadastre's descriptive data and coordinates.
 • Every data point shows its source, date and verification status: official, declared by you, estimate or unavailable.
 • Compares the surface area you declare with the Cadastre's and flags discrepancies.
 • A checklist of documents to request and check.
 • Saves files on your device and builds a printable basic report (save as PDF from your browser).
 
-Privacy: no account, no analytics, no server of our own. The extension does not read the content of the pages you visit or your history. Access to the Cadastre is optional and requested with one click.
+Privacy: no account, no analytics, no server of our own. It does not read your history. Only if you press the button, it looks for a cadastral reference in the visible text of the open listing, without storing or sending it. Access to the Cadastre is optional and requested with one click.
 
 Important: results are indicative only. They are not a certification, a valuation or legal advice, and do not prove charges, legality or planning viability. Always verify with official documents.
 
@@ -51,10 +53,14 @@ Investigar un inmueble con datos oficiales del Catastro y generar un expediente 
 ## Justificación de permisos
 - `sidePanel`: muestra la interfaz en el panel lateral.
 - `storage`: guarda expedientes y ajustes en el dispositivo.
-- `activeTab`: solo cuando el usuario lo pide, lee la URL de la pestaña activa para anotar el enlace del anuncio. No lee el contenido.
+- `activeTab`: solo cuando el usuario pulsa el icono, da acceso temporal a la pestaña activa, usado para leer su URL y para la búsqueda local de la referencia.
+- `scripting`: solo cuando el usuario pulsa «Buscar la referencia en el anuncio abierto», ejecuta en la pestaña activa (limitado a anuncios de Idealista, Fotocasa, Habitaclia y Pisos.com) una función que busca el patrón de referencia catastral en el texto visible y devuelve solo las coincidencias al panel. El texto de la página no se guarda ni se envía.
 - Acceso opcional a `https://ovc.catastro.meh.es/*`: enviar al Catastro la referencia catastral escrita por el usuario. Se pide con un clic.
 - Sin código remoto. Sin content scripts.
 
 ## Privacidad (pestaña "Privacy practices")
 - Política: URL pública de `docs/privacy.html`.
 - Datos que recopila el desarrollador: ninguno. La referencia catastral se envía directamente al Catastro. Revisa con un abogado cómo declararlo.
+
+## Declaración adicional por el mapa
+Sin permisos nuevos: las imágenes del mapa se cargan como imágenes desde ovc.catastro.meh.es y www.ign.es solo tras pulsar «Cargar mapa» (la política lo explica). El clic en una parcela usa el acceso opcional al Catastro ya declarado. Al rellenar «Privacy practices», consulta con un abogado si las coordenadas del área consultada deben declararse (por ejemplo como ubicación); el desarrollador no las recibe.

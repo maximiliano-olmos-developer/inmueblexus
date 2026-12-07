@@ -2,5 +2,8 @@
 ## 0.1.0 (sin publicar)
 - Primer corte vertical: panel lateral, consulta de Catastro por referencia catastral, expediente con evidencias, discrepancia de superficie, checklist, expedientes locales e informe básico imprimible.
 
-## Sin versión (6/12/2026)
+## 0.2.0 (sin publicar, 7/12/2026)
 - Iconos y logotipo nuevos; maqueta conceptual en `assets/concept/`; política de privacidad (borrador), ficha de tienda y scripts de publicación.
+- Buscador de referencias catastrales en texto pegado por el usuario (`src/core/extractRc.ts`, 6 pruebas). No lee páginas web. Mensaje de pestaña más claro. Script `check-catastro-direccion.sh` para verificar la búsqueda por dirección antes de implementarla.
+- Botón «Buscar la referencia en el anuncio abierto»: lectura bajo demanda del texto visible de la pestaña activa (solo Idealista, Fotocasa, Habitaclia, Pisos.com) que devuelve únicamente coincidencias de referencia catastral. Nuevo permiso `scripting`. Política de privacidad, ficha de tienda y documentación actualizadas (ya no dicen que no se lee el contenido). Pendiente: probarlo en Chrome real y revisar condiciones de los portales.
+- Pestaña «Mapa»: visor sin dependencias con las parcelas del Catastro (WMS) sobre ortofoto del IGN; clic en una parcela -> referencia (Consulta_RCCOOR) -> consulta automática. Avisos visibles si fallan las teselas. Política de privacidad, ficha y documentación actualizadas. SIN verificar contra los servicios reales ni en Chrome.

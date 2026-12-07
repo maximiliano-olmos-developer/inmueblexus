@@ -8,6 +8,8 @@ import { FieldRow, fmtDate, m2 } from '../components/Fields';
 import { findDiscrepancies, newProperty, withDeclared, type PropertyRecord } from '../core/property';
 import { detectPortal, PORTAL_NAME } from '../core/portals';
 import { parseRc, RC_ERROR_ES } from '../core/rc';
+import { MapView } from '../components/MapView';
+import { findCadastralReferences, refsFromMatches, RC_FLAGS, RC_SOURCE } from '../core/extractRc';
 import { deleteProperty, listProperties, saveProperty } from '../core/store';
 import { SOURCE_ERROR_ES, SourceError } from '../sources/errors';
 import { applyLookup, CATASTRO_ORIGIN, CatastroProvider } from '../sources/catastro';
@@ -17,12 +19,24 @@ const provider = new CatastroProvider();
 const origins = [`${CATASTRO_ORIGIN}/*`];
 const num = (v: string) => (v.trim() === '' ? null : Number(v.replace(',', '.')));
 
+// Runs INSIDE the listing tab (serialised by chrome.scripting): it must not use anything from this module.
+// It returns only the matches of the reference pattern, never the page text.
+function scanPage(source: string, flags: string): string[] {
+  const found: string[] = [];
+  const text = document.body ? document.body.innerText : '';
+  for (const m of text.matchAll(new RegExp(source, flags))) { found.push(m[0]); if (found.length >= 20) break; }
+  return found;
+}
+
 function App() {
-  const [tab, setTab] = useState<'analyze' | 'saved' | 'sources'>('analyze');
+  const [tab, setTab] = useState<'analyze' | 'map' | 'saved' | 'sources'>('analyze');
   const [access, setAccess] = useState<boolean | null>(null);
   const [prop, setProp] = useState<PropertyRecord>(() => newProperty(crypto.randomUUID()));
   const [rcInput, setRcInput] = useState('');
   const [urlInput, setUrlInput] = useState('');
+  const [pasteText, setPasteText] = useState('');
+  const [found, setFound] = useState<string[] | null>(null);
+  const [pageBusy, setPageBusy] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ kind: 'error' | 'ok' | 'info'; text: string } | null>(null);
   const [candidates, setCandidates] = useState<{ rc: string; address: string | null }[]>([]);
@@ -36,16 +50,39 @@ function App() {
     const l = detectPortal(raw);
     if (!l) return setMsg({ kind: 'error', text: 'No reconozco ese enlace. Admitimos Idealista, Fotocasa, Habitaclia y Pisos.com (https). Puedes seguir sin enlace.' });
     setProp((p) => ({ ...p, listing: { portal: l.portal, url: l.listingUrl } }));
-    setMsg({ kind: 'info', text: `Anuncio de ${PORTAL_NAME[l.portal]} anotado. INMUEBLEXUS no lee el contenido del portal: completa los datos del anuncio a mano.` });
+    setMsg({ kind: 'info', text: `Anuncio de ${PORTAL_NAME[l.portal]} anotado. Precio, superficie y habitaciones los introduces tú: INMUEBLEXUS solo lee el anuncio para buscar la referencia catastral si pulsas ese botón.` });
   }
   async function fromTab() {
     try {
       const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-      if (!tab?.url) return setMsg({ kind: 'error', text: 'No tengo acceso a la pestaña. Pulsa el icono de INMUEBLEXUS estando en el anuncio, o pega el enlace.' });
+      if (!tab?.url) return setMsg({ kind: 'error', text: 'No tengo acceso a esta pestaña. Abre primero el anuncio, pulsa el icono de INMUEBLEXUS en la barra de Chrome y vuelve a intentarlo, o pega el enlace.' });
       setUrlInput(tab.url); setListing(tab.url);
     } catch { setMsg({ kind: 'error', text: 'No se pudo leer la pestaña actual. Pega el enlace del anuncio.' }); }
   }
-  async function allow() { const ok = await chrome.permissions.request({ origins }); setAccess(ok); if (!ok) setMsg({ kind: 'error', text: 'Sin este permiso no se puede consultar el Catastro.' }); }
+  function reportFound(f: string[], where: string) {
+    setFound(f);
+    if (f.length === 1) { setRcInput(f[0]); setMsg({ kind: 'info', text: `Encontré una referencia ${where}. Revisa que sea la del inmueble y pulsa "Consultar Catastro".` }); }
+    else if (f.length > 1) setMsg({ kind: 'info', text: `Encontré ${f.length} referencias distintas ${where}. Elige la del inmueble.` });
+    else setMsg({ kind: 'info', text: `No encontré ninguna referencia catastral ${where}. Es lo habitual: muchos anuncios no la publican. Búscala por dirección en la Sede Electrónica del Catastro o en el recibo del IBI.` });
+  }
+  async function findInPage() {
+    setMsg(null); setPageBusy(true);
+    try {
+      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+      if (!tab?.id || !tab.url) return setMsg({ kind: 'error', text: 'No tengo acceso a esta pestaña. Abre el anuncio, pulsa el icono de INMUEBLEXUS en la barra de Chrome y vuelve a intentarlo.' });
+      if (!detectPortal(tab.url)) return setMsg({ kind: 'info', text: 'Esta función solo funciona en un anuncio de Idealista, Fotocasa, Habitaclia o Pisos.com. Abre el anuncio y vuelve a intentarlo.' });
+      const [res] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: scanPage, args: [RC_SOURCE, RC_FLAGS] });
+      reportFound(refsFromMatches(Array.isArray(res?.result) ? res.result : []), 'en el texto visible del anuncio');
+    } catch { setMsg({ kind: 'error', text: 'No se pudo leer esta pestaña. Abre el anuncio, pulsa el icono de INMUEBLEXUS en la barra de Chrome y vuelve a intentarlo. Si no funciona, pega la descripción del anuncio abajo.' }); }
+    finally { setPageBusy(false); }
+  }
+  function searchInText() { reportFound(findCadastralReferences(pasteText), 'en el texto pegado'); }
+  async function allow() { const ok = await chrome.permissions.request({ origins }); setAccess(ok); if (!ok) setMsg({ kind: 'error', text: 'Sin este permiso no se puede consultar el Catastro.' }); return ok; }
+  function fromMap(rc14: string, address: string | null) {
+    setRcInput(rc14); setTab('analyze'); setFound(null);
+    setMsg({ kind: 'info', text: `Parcela elegida en el mapa${address ? `: ${address}` : ''}. Consultando el Catastro…` });
+    void lookup(rc14);
+  }
 
   async function lookup(rcRaw: string) {
     const r = parseRc(rcRaw);
@@ -78,10 +115,12 @@ function App() {
     <div className="app">
       <header className="top"><div><strong className="brand">INMUEBLEXUS</strong><span className="muted"> Property Intelligence</span></div></header>
       <nav className="tabs" role="tablist">
-        {([['analyze', 'Analizar'], ['saved', `Guardados (${saved.length})`], ['sources', 'Fuentes']] as const).map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{l}</button>)}
+        {([['analyze', 'Analizar'], ['map', 'Mapa'], ['saved', `Guardados (${saved.length})`], ['sources', 'Fuentes']] as const).map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{l}</button>)}
       </nav>
       <main className="content">
         {msg && <p className={`alert ${msg.kind}`} role={msg.kind === 'error' ? 'alert' : 'status'}>{msg.text}</p>}
+
+        <div style={{ display: tab === 'map' ? 'block' : 'none' }}><MapView access={access} onNeedAccess={allow} onPick={fromMap} /></div>
 
         {tab === 'analyze' && <>
           <section className="card"><h2>1. Identificación</h2>
@@ -89,6 +128,14 @@ function App() {
             <label htmlFor="rc">Referencia catastral (14 o 20 caracteres)</label>
             <div className="row"><input id="rc" value={rcInput} maxLength={30} onChange={(e) => setRcInput(e.target.value)} placeholder="Está en el recibo del IBI o en la sede del Catastro" />
               <button className="btn" disabled={busy || !access || !rcInput.trim()} onClick={() => lookup(rcInput)}>{busy ? 'Consultando…' : 'Consultar Catastro'}</button></div>
+            <button className="btn ghost" disabled={pageBusy} onClick={findInPage}>{pageBusy ? 'Leyendo el anuncio…' : 'Buscar la referencia en el anuncio abierto'}</button>
+            <p className="muted">Solo al pulsar: busca una referencia catastral en el texto visible de la pestaña actual (Idealista, Fotocasa, Habitaclia o Pisos.com). No guarda ni envía ese texto. Antes de pulsar, abre el anuncio y haz clic en el icono de INMUEBLEXUS de la barra de Chrome.</p>
+            {found && found.length > 0 && <ul className="cands">{found.map((rc) => <li key={rc}><button className="linkbtn" onClick={() => setRcInput(rc)}>{rc}</button></li>)}</ul>}
+            <details className="paste"><summary>¿No tienes la referencia? Búscala en el texto del anuncio</summary>
+              <p className="muted">Alternativa: copia la descripción del anuncio y pégala aquí; se busca una referencia catastral solo en ese texto. Muchos anuncios no la incluyen. Otras vías: el recibo del IBI, la escritura o la <a href="https://www.sedecatastro.gob.es/" target="_blank" rel="noopener noreferrer">Sede Electrónica del Catastro</a> (consulta por dirección).</p>
+              <textarea rows={4} value={pasteText} onChange={(e) => { setPasteText(e.target.value); setFound(null); }} aria-label="Texto del anuncio" />
+              <button className="btn ghost" disabled={!pasteText.trim()} onClick={searchInText}>Buscar referencia en el texto</button>
+            </details>
             {candidates.length > 0 && <ul className="cands">{candidates.map((c) => <li key={c.rc}><button className="linkbtn" onClick={() => { setRcInput(c.rc); lookup(c.rc); }}>{c.rc}</button> {c.address}</li>)}</ul>}
             <label htmlFor="url">Enlace del anuncio (opcional)</label>
             <div className="row"><input id="url" value={urlInput} onChange={(e) => setUrlInput(e.target.value)} placeholder="https://www.idealista.com/inmueble/…" />
