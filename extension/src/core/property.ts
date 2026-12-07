@@ -1,0 +1,65 @@
+import { declared, notQueried, type Field } from './evidence';
+import type { PortalId } from './portals';
+
+export interface SourceQuery { sourceId: string; url: string; at: string; ok: boolean; error?: string }
+export interface ChecklistItem { id: string; label: string; done: boolean }
+export interface Coordinates { lat: number; lon: number }
+
+export interface PropertyRecord {
+  id: string; createdAt: string; updatedAt: string;
+  listing: { portal: PortalId | null; url: string | null };
+  rc: Field<string>; classification: Field<'urbano' | 'rustico'>;
+  address: Field<string>; municipality: Field<string>; province: Field<string>; postalCode: Field<string>;
+  use: Field<string>; builtAreaM2: Field<number>; year: Field<number>; coordinates: Field<Coordinates>;
+  declared: { price: Field<number>; areaM2: Field<number>; rooms: Field<number>; notes: Field<string> };
+  queries: SourceQuery[];
+  snapshots: { sourceId: string; queriedAt: string; xml: string }[];
+  checklist: ChecklistItem[];
+}
+
+export const DEFAULT_CHECKLIST: Omit<ChecklistItem, 'done'>[] = [
+  { id: 'nota-simple', label: 'Nota simple registral actualizada' },
+  { id: 'deuda-comunidad', label: 'Certificado de deuda de la comunidad de propietarios' },
+  { id: 'ibi', label: 'Justificante o certificado de situación del IBI' },
+  { id: 'urbanistico', label: 'Certificado urbanístico del ayuntamiento (si procede)' },
+  { id: 'licencias', label: 'Licencias y proyecto técnico de la construcción' },
+  { id: 'energetico', label: 'Certificado de eficiencia energética' },
+  { id: 'suministros', label: 'Documentación de suministros (agua, luz)' },
+  { id: 'ocupacion', label: 'Situación de ocupación y arrendamientos' },
+];
+
+export function newProperty(id: string, now = new Date().toISOString()): PropertyRecord {
+  return {
+    id, createdAt: now, updatedAt: now, listing: { portal: null, url: null },
+    rc: notQueried(), classification: notQueried(), address: notQueried(), municipality: notQueried(), province: notQueried(),
+    postalCode: notQueried(), use: notQueried(), builtAreaM2: notQueried(), year: notQueried(), coordinates: notQueried(),
+    declared: { price: notQueried(), areaM2: notQueried(), rooms: notQueried(), notes: notQueried() },
+    queries: [], snapshots: [], checklist: DEFAULT_CHECKLIST.map((c) => ({ ...c, done: false })),
+  };
+}
+
+export interface DeclaredInput { price?: number | null; areaM2?: number | null; rooms?: number | null; notes?: string }
+export function withDeclared(p: PropertyRecord, d: DeclaredInput, now = new Date().toISOString()): PropertyRecord {
+  const f = <T,>(v: T | null | undefined, empty: Field<T>) => (v === null || v === undefined || (typeof v === 'string' && !v.trim()) || (typeof v === 'number' && !Number.isFinite(v)) ? empty : declared(v, now));
+  return { ...p, updatedAt: now, declared: {
+    price: f(d.price, notQueried()), areaM2: f(d.areaM2, notQueried()), rooms: f(d.rooms, notQueried()), notes: f(d.notes?.trim(), notQueried()),
+  } };
+}
+
+export interface Discrepancy { id: string; title: string; detail: string; severity: 'warning' | 'info' }
+/** Compares what the listing says with what the official source says. Differences are INDICATIONS pending confirmation, never conclusions. */
+export function findDiscrepancies(p: PropertyRecord, tolerance = 0.1): Discrepancy[] {
+  const out: Discrepancy[] = [];
+  const cat = p.builtAreaM2.value; const dec = p.declared.areaM2.value;
+  if (cat && dec && cat > 0) {
+    const diff = Math.abs(dec - cat) / cat;
+    if (diff > tolerance) {
+      out.push({ id: 'area', severity: 'warning', title: 'La superficie del anuncio no coincide con la catastral',
+        detail: `El usuario declara ${dec} m² y el Catastro indica ${cat} m² de superficie construida (diferencia ${(diff * 100).toFixed(0)} %). Puede deberse a criterios de medición distintos o a una reforma sin actualizar. Hay que confirmarlo con la documentación.` });
+    }
+  }
+  if (p.rc.status === 'official' && p.coordinates.status !== 'official') {
+    out.push({ id: 'coords', severity: 'info', title: 'Sin coordenadas oficiales', detail: 'No se pudieron obtener las coordenadas del Catastro, así que no se muestra ubicación en el mapa.' });
+  }
+  return out;
+}

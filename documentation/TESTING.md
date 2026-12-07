@@ -1,0 +1,3 @@
+# Pruebas
+`cd extension && npm test` ejecuta 30 pruebas (Vitest): referencia catastral, detección de portales (incluye dominios parecidos y URL peligrosas), modelo de evidencia, discrepancias, almacenamiento local y su límite, parser de Catastro (urbano, rústico, parcela con varios inmuebles, error del servicio, documento inesperado), coordenadas, conector con fetch simulado (éxito, fallo parcial, 500, 429, red, tiempo de espera, servicio) y renderizado del informe (con datos y vacío).
+Los XML de `tests/fixtures/catastro.ts` son **sintéticos**. Falta: pruebas con respuestas reales, E2E en Chrome real (carga de la extensión, permisos), revisión visual del PDF, accesibilidad (WCAG 2.2 AA) y seguridad.

@@ -1,0 +1,26 @@
+# INMUEBLEXUS — Property Intelligence Platform
+
+Extensión de Chrome (Manifest V3) para investigar un inmueble con datos oficiales del Catastro y generar un expediente con fuentes, fechas, estado de verificación y limitaciones.
+
+Es un proyecto independiente de "Orbital Intelligence". Piloto previsto: Canarias (el Catastro de datos no protegidos cubre toda España salvo País Vasco y Navarra).
+
+## Estado: Fase 0 y primer corte vertical (MVP técnico)
+Ver `documentation/ROADMAP.md` (estado por funcionalidad) y `documentation/RISKS.md`.
+
+## Probar la extensión
+```bash
+cd extension
+npm install
+npm run build     # comprueba tipos y genera extension/dist
+npm test          # 30 pruebas unitarias
+```
+1. `chrome://extensions` > Modo de desarrollador > **Cargar descomprimida** > `extension/dist`.
+2. Pulsa el icono: se abre el panel lateral.
+3. **Permitir acceso al Catastro**, escribe una referencia catastral real (14 o 20 caracteres; sale en el recibo del IBI) y pulsa **Consultar Catastro**.
+4. Guarda y abre el **Informe básico**; en la página del informe, "Descargar PDF" abre el diálogo de impresión: elige "Guardar como PDF".
+
+**Importante:** el análisis de la respuesta del Catastro (XML) se ha probado solo con respuestas sintéticas. La primera consulta real es la prueba que falta. Si algún dato sale como "no disponible" o aparece un error de formato, envía el mensaje y corregiremos el parser.
+
+## Qué hace y qué no
+Hace: valida la referencia catastral; consulta Catastro (datos descriptivos y coordenadas); muestra cada dato con su fuente, fecha y estado; compara superficie declarada y catastral; checklist de documentación; expedientes guardados en el dispositivo; informe básico imprimible.
+No hace (todavía): leer el contenido de los portales, buscar por dirección, parcelas en mapa, urbanismo, cargas y deudas, reformas, inversión, cuentas, pagos, backend. Nada de esto se presenta como funcional.

@@ -1,0 +1,47 @@
+// Central registry of public sources. Unknown values are null on purpose: nothing here is invented.
+export type Implementation = 'implemented' | 'not_implemented';
+export interface SourceRecord {
+  id: string; name: string; organization: string; docsUrl: string; type: string;
+  endpoint: string | null; format: string | null; auth: 'none' | 'api_key' | 'certificate' | 'unknown';
+  license: string | null; coverage: string; updateFrequency: string | null; limitations: string[];
+  implementation: Implementation;
+  /** documented = endpoint appears in official documentation; live_tested = a real call was made and checked. */
+  verification: 'live_tested' | 'documented' | 'unverified';
+}
+
+export const SOURCES: SourceRecord[] = [
+  {
+    id: 'catastro-callejero', name: 'Catastro: consulta de datos no protegidos (callejero)', organization: 'Dirección General del Catastro',
+    docsUrl: 'https://www.catastro.hacienda.gob.es/ayuda/servicios_web.htm', type: 'Servicio web (ASMX)',
+    endpoint: 'https://ovc.catastro.meh.es/ovcservweb/OVCSWLocalizacionRC/OVCCallejero.asmx', format: 'XML', auth: 'none',
+    license: null, coverage: 'España salvo País Vasco y Navarra', updateFrequency: null,
+    limitations: ['Sin titularidad ni valor catastral (datos protegidos).', 'La consulta no es una certificación y no tiene validez legal.', 'Catastro anuncia una migración tecnológica de sus servicios; el servicio ASMX podría cambiar.'],
+    implementation: 'implemented', verification: 'documented',
+  },
+  {
+    id: 'catastro-coordenadas', name: 'Catastro: coordenadas de una referencia catastral', organization: 'Dirección General del Catastro',
+    docsUrl: 'https://www.catastro.hacienda.gob.es/ayuda/servicios_web.htm', type: 'Servicio web (ASMX)',
+    endpoint: 'https://ovc.catastro.meh.es/ovcservweb/OVCSWLocalizacionRC/OVCCoordenadas.asmx', format: 'XML', auth: 'none',
+    license: null, coverage: 'España salvo País Vasco y Navarra', updateFrequency: null,
+    limitations: ['Devuelve un punto de referencia, no el contorno de la parcela.'], implementation: 'implemented', verification: 'documented',
+  },
+  {
+    id: 'catastro-inspire', name: 'Catastro: servicios INSPIRE (parcelas, edificios, direcciones)', organization: 'Dirección General del Catastro',
+    docsUrl: 'https://ovc.catastro.meh.es/INSPIRE/', type: 'WFS INSPIRE', endpoint: null, format: null, auth: 'none',
+    license: null, coverage: 'España salvo País Vasco y Navarra', updateFrequency: null,
+    limitations: ['Pendiente de revisar la documentación vigente y las condiciones de uso antes de integrarlo.'], implementation: 'not_implemented', verification: 'unverified',
+  },
+  ...([
+    ['cnig-ign', 'IGN / CNIG: cartografía, PNOA, LiDAR', 'Instituto Geográfico Nacional', 'https://centrodedescargas.cnig.es/'],
+    ['sigpac', 'SIGPAC: parcelas y recintos agrícolas', 'Ministerio de Agricultura', 'https://sigpac.mapa.gob.es/'],
+    ['ine', 'INE: población, hogares, renta', 'Instituto Nacional de Estadística', 'https://www.ine.es/'],
+    ['boe', 'BOE: legislación y publicaciones', 'Agencia Estatal Boletín Oficial del Estado', 'https://www.boe.es/'],
+    ['miteco', 'MITECO: espacios protegidos, riesgos ambientales', 'Ministerio para la Transición Ecológica', 'https://www.miteco.gob.es/'],
+    ['aemet', 'AEMET: climatología', 'Agencia Estatal de Meteorología', 'https://opendata.aemet.es/'],
+  ] as const).map(([id, name, organization, docsUrl]): SourceRecord => ({
+    id, name, organization, docsUrl, type: 'Pendiente de investigar', endpoint: null, format: null, auth: 'unknown', license: null,
+    coverage: 'Pendiente de investigar', updateFrequency: null, limitations: ['No integrada. Hay que confirmar disponibilidad real, licencia y condiciones de acceso.'],
+    implementation: 'not_implemented', verification: 'unverified',
+  })),
+];
+export const getSource = (id: string) => SOURCES.find((s) => s.id === id);
