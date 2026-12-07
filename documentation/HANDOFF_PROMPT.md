@@ -32,3 +32,7 @@ Permisos: `sidePanel`, `storage`, `activeTab`, host opcional `https://ovc.catast
 ZIP del proyecto sin node_modules, informe de qué está hecho/probado/pendiente (con los estados anteriores), credenciales que debe aportar el propietario y un `HANDOFF_PROMPT.md` actualizado. Si te quedas sin espacio, deja el proyecto compilando y escribe ese relevo antes.
 
 Empieza ejecutando `cd extension && npm install && npm run build && npm test` y confirma el estado.
+
+
+## Novedades tras la Fase 0
+Iconos y logotipo reales derivados del logo del propietario (`assets/logo-inmueblexus-completo.png`, `extension/public/icons/`). Maqueta `assets/concept/concepto-panel-sobre-anuncio.png`: SOLO diseño conceptual con datos ilustrativos (puntuación, deudas, reforma, rentabilidad) que NO existen en el código y no deben afirmarse; muestra además el aspecto de un portal de terceros: no usar en la tienda. Añadidos `docs/privacy.html` (borrador, a revisar por abogado), `documentation/store/{listing,PUBLICAR}.md` y `scripts/{check-manifest.mjs,release.sh,check-catastro.sh}`. Sin ejecutar aquí (sin red): release.sh y check-catastro.sh; check-manifest.mjs sí. Sigue pendiente la prueba con una referencia catastral real.
