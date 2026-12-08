@@ -8,10 +8,10 @@ Extensión + entrada manual + Catastro + expediente + informe PDF Basic y Profes
 ## Estado por funcionalidad
 | Funcionalidad | Fase | Estado | Notas |
 |---|---|---|---|
-| Extensión MV3, panel lateral, permisos mínimos | 5 | IMPLEMENTADO | Compila. No cargada aún en un Chrome real. |
+| Extensión MV3, panel lateral, permisos mínimos | 5 | IMPLEMENTADO | Compila. Cargada y probada manualmente en Chrome el 7/12/2026 (capturas en `assets/screenshots/`). |
 | Validación de referencia catastral (formato) | 2 | PROBADO LOCALMENTE | No valida las letras de control. |
 | Modelo de evidencia (7 estados) y registro de fuentes | 1-2 | PROBADO LOCALMENTE | `verified` nunca se asigna automáticamente. |
-| Conector Catastro: datos por RC y coordenadas | 2 | PROBADO LOCALMENTE (solo fixtures sintéticos) | **No verificado contra el servicio real.** |
+| Conector Catastro: datos por RC y coordenadas | 2 | VERIFIED-PARTIAL | Fixtures sintéticos + 1 consulta real manual (parcela rústica, Vilalba, 7/12/2026). **Faltan casos urbanos, con varios inmuebles y de Canarias.** |
 | Degradación ante fallos de fuente | 2 | PROBADO LOCALMENTE | Si falla coordenadas, el expediente se conserva. |
 | Detección de portal por URL | 5 | PROBADO LOCALMENTE | Solo hostname e id de Idealista. |
 | Extracción de datos del anuncio | 5 | NOT IMPLEMENTED | Decisión: la revisión de condiciones de cada portal va antes. Hoy los datos se escriben a mano. |
@@ -21,7 +21,7 @@ Extensión + entrada manual + Catastro + expediente + informe PDF Basic y Profes
 | Informe básico (HTML imprimible a PDF) | 4 | PROBADO LOCALMENTE | Se renderiza a HTML en pruebas; el PDF no se ha revisado visualmente. |
 | Búsqueda por dirección (Consulta_DNPLOC) | 2 | NOT IMPLEMENTED | |
 | Parcelas/edificios INSPIRE | 3 | NOT IMPLEMENTED | Fuente registrada, sin integrar. |
-| Mapa de parcelas (WMS Catastro + ortofoto IGN) y clic -> referencia | 3 | IMPLEMENTADO (sin verificar contra servicios reales) | `MapView.tsx`, `geo.ts`; 4 pruebas de la parte pura. Sin probar en Chrome real. |
+| Mapa de parcelas (WMS Catastro + ortofoto IGN) y clic -> referencia | 3 | VERIFIED-PARTIAL | `MapView.tsx`, `geo.ts`; 4 pruebas de la parte pura. En Chrome real (7/12/2026) carga la vista de España y la ortofoto con marcador; el clic en parcela -> referencia está sin confirmar. |
 | IGN, SIGPAC, INE, BOE, MITECO, AEMET | 2 | NOT IMPLEMENTED | Registradas como pendientes de investigar. |
 | Urbanismo, normativa, Canarias (Ley 4/2017) | 3 | NOT IMPLEMENTED | Requiere revisión jurídica. |
 | Cargas, deudas, nota simple | 3 | NOT IMPLEMENTED | Solo checklist. |
@@ -29,7 +29,7 @@ Extensión + entrada manual + Catastro + expediente + informe PDF Basic y Profes
 | Backend, cuentas, Supabase/PostGIS, RLS | 1 | NOT IMPLEMENTED | Ver ARCHITECTURE.md. |
 | PDF comercial (Playwright), compartir con enlace/QR | 4 | NOT IMPLEMENTED | |
 | Pagos, créditos, suscripciones | 7 | NOT IMPLEMENTED | |
-| Publicación en Chrome Web Store | 9 | BLOCKED | Falta política de privacidad publicada, capturas reales, dominio y cuenta de desarrollador. |
+| Publicación en Chrome Web Store | 9 | BLOCKED | Falta política de privacidad publicada, dominio y cuenta de desarrollador. Ya hay capturas reales del panel en `assets/screenshots/` (recortadas, sin portal); hay que adaptarlas al formato que exige la tienda. |
 
 ## Próximos pasos recomendados
 1. Prueba real con 3 o 4 referencias catastrales de Canarias; corregir el parser con respuestas reales (y sustituir los fixtures por capturas reales anonimizadas).
