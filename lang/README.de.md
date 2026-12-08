@@ -52,6 +52,7 @@ INMUEBLEXUS ist eine Chrome-Erweiterung (Manifest V3), die eine spanische Immobi
 | Druckbarer Basisbericht / „Als PDF sichern“ | 🧪 Implementiert |
 | Suche nach Katasterreferenzen im Text | 🧪 Neu in 0.2.0 |
 | Schaltfläche zur Suche im geöffneten Inserat (Berechtigung `scripting`) | ⚠️ Unbestätigt |
+| Referenz anhand des ungefähren Standorts des Inserats schätzen (Consulta_RCCOOR) | 🧪 Implementiert, mit synthetischen Antworten getestet · ⚠️ nicht mit echten Inseraten und Dienst getestet |
 | Klick auf ein Flurstück zur Referenz | ⚠️ Unbestätigt |
 | Städtische Flurstücke, mehrere Objekte je Flurstück, Kanarische Inseln | ⚠️ Unbestätigt |
 | Nutzungsbedingungen der Portale sowie der Dienste von Catastro und IGN | ⚠️ Unbestätigt |
@@ -117,7 +118,7 @@ flowchart LR
 cd extension
 npm install
 npm run build     # type-check + build extension/dist
-npm test          # 41 unit tests
+npm test          # 46 unit tests
 ```
 
 1. `chrome://extensions` öffnen → **Entwicklermodus** aktivieren → **Entpackte Erweiterung laden** → `extension/dist` wählen.
@@ -143,7 +144,7 @@ npm test          # 41 unit tests
 | Akten auf dem Gerät |  |
 | Druckbarer Basisbericht |  |
 
-Vom Portal wird nur **auf Abruf** die Katasterreferenz im sichtbaren Text gesucht. **Nichts aus der rechten Spalte wird als funktionsfähig dargestellt.**
+Vom Portal wird nur **auf Abruf** die Katasterreferenz im sichtbaren Text gesucht oder, falls nicht vorhanden, der ungefähre Standort, um das Flurstück zu **schätzen** (immer als Schätzung gekennzeichnet). **Nichts aus der rechten Spalte wird als funktionsfähig dargestellt.**
 
 ---
 

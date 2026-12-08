@@ -13,7 +13,7 @@
 <p align="center">
   <img alt="Versión" src="https://img.shields.io/badge/versi%C3%B3n-0.2.0%20(sin%20publicar)-00D4FF?style=for-the-badge&labelColor=0D1117">
   <img alt="Chrome MV3" src="https://img.shields.io/badge/Chrome-Manifest%20V3-A855F7?style=for-the-badge&logo=googlechrome&logoColor=white&labelColor=0D1117">
-  <img alt="Pruebas" src="https://img.shields.io/badge/pruebas-41%20unitarias-34D399?style=for-the-badge&labelColor=0D1117">
+  <img alt="Pruebas" src="https://img.shields.io/badge/pruebas-46%20unitarias-34D399?style=for-the-badge&labelColor=0D1117">
   <img alt="Piloto" src="https://img.shields.io/badge/piloto-Canarias-FBBF24?style=for-the-badge&labelColor=0D1117">
 </p>
 
@@ -63,6 +63,7 @@ Las etiquetas de estado son literales: solo marco como probado lo que se probó.
 | Informe básico imprimible / "Guardar como PDF" | 🧪 Implementado |
 | Buscador de referencias catastrales en texto | 🧪 Nuevo en 0.2.0 |
 | Botón para buscar la referencia en el anuncio abierto (permiso `scripting`) | ⚠️ Sin confirmar |
+| Estimar la referencia por la ubicación aproximada del anuncio (Consulta_RCCOOR) | 🧪 Implementado, probado con respuestas sintéticas · ⚠️ sin probar con anuncios ni servicio reales |
 | Clic en una parcela del mapa para obtener su referencia | ⚠️ Sin confirmar |
 | Parcelas urbanas, varios inmuebles por parcela y Canarias | ⚠️ Sin confirmar |
 | Condiciones de uso de portales y de los servicios del Catastro e IGN | ⚠️ Sin confirmar |
@@ -155,7 +156,7 @@ flowchart LR
 cd extension
 npm install
 npm run build     # comprueba tipos y genera extension/dist
-npm test          # 41 pruebas unitarias
+npm test          # 46 pruebas unitarias
 ```
 
 1. Abre `chrome://extensions` → activa **Modo de desarrollador** → **Cargar descomprimida** → selecciona `extension/dist`.
@@ -181,7 +182,7 @@ npm test          # 41 pruebas unitarias
 | Expedientes guardados en el dispositivo | |
 | Informe básico imprimible | |
 
-Del portal solo se busca, **bajo demanda**, la referencia catastral en el texto visible de la página. **Nada de la columna derecha se presenta como funcional.**
+Del portal solo se busca, **bajo demanda**, la referencia catastral en el texto visible de la página o, si no está, su ubicación aproximada para **estimar** la parcela (siempre marcada como estimación). **Nada de la columna derecha se presenta como funcional.**
 
 ---
 

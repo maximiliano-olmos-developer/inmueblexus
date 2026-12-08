@@ -18,7 +18,7 @@ INMUEBLEXUS te ayuda a investigar un inmueble antes de decidir, desde el panel l
 • Checklist de documentación a pedir y comprobar.
 • Guarda expedientes en tu dispositivo y genera un informe básico imprimible (guárdalo como PDF desde el navegador).
 
-Privacidad: sin cuenta, sin analítica, sin servidor propio. No lee tu historial. Solo si pulsas el botón, busca una referencia catastral en el texto visible del anuncio abierto, sin guardarlo ni enviarlo. El acceso al Catastro es opcional y se pide con un clic.
+Privacidad: sin cuenta, sin analítica, sin servidor propio. No lee tu historial. Solo si pulsas el botón, busca una referencia catastral en el texto visible del anuncio abierto, sin guardarlo ni enviarlo. Si no la publica, estima la parcela por la ubicación aproximada del anuncio y solo envía coordenadas al Catastro. El acceso al Catastro es opcional y se pide con un clic.
 
 Importante: los resultados son orientativos. No son una certificación, una tasación ni asesoramiento jurídico, y no acreditan cargas, legalidad ni viabilidad urbanística. Verifica siempre con documentación oficial.
 
@@ -34,7 +34,7 @@ Detailed description:
 INMUEBLEXUS helps you research a property before you decide, from Chrome's side panel.
 
 • Map of Spain with Cadastre parcels: click a parcel to get its reference and data (Basque Country and Navarre are not included).
-• Search for the cadastral reference in the open listing (Idealista, Fotocasa, Habitaclia, Pisos.com) when you press the button, or type it, and fetch the Cadastre's descriptive data and coordinates.
+• Search for, or estimate, the cadastral reference in the open listing (Idealista, Fotocasa, Habitaclia, Pisos.com) when you press the button, or type it, and fetch the Cadastre's descriptive data and coordinates.
 • Every data point shows its source, date and verification status: official, declared by you, estimate or unavailable.
 • Compares the surface area you declare with the Cadastre's and flags discrepancies.
 • A checklist of documents to request and check.
@@ -54,13 +54,13 @@ Investigar un inmueble con datos oficiales del Catastro y generar un expediente 
 - `sidePanel`: muestra la interfaz en el panel lateral.
 - `storage`: guarda expedientes y ajustes en el dispositivo.
 - `activeTab`: solo cuando el usuario pulsa el icono, da acceso temporal a la pestaña activa, usado para leer su URL y para la búsqueda local de la referencia.
-- `scripting`: solo cuando el usuario pulsa «Buscar la referencia en el anuncio abierto», ejecuta en la pestaña activa (limitado a anuncios de Idealista, Fotocasa, Habitaclia y Pisos.com) una función que busca el patrón de referencia catastral en el texto visible y devuelve solo las coincidencias al panel. El texto de la página no se guarda ni se envía.
+- `scripting`: solo cuando el usuario pulsa «Buscar o estimar la referencia en el anuncio abierto», ejecuta en la pestaña activa (limitado a anuncios de Idealista, Fotocasa, Habitaclia y Pisos.com) una función que busca el patrón de referencia catastral en el texto visible y devuelve solo las coincidencias al panel o, si no hay ninguna, pares de coordenadas encontrados en metadatos, enlaces de mapa o datos incrustados. El texto de la página no se guarda ni se envía.
 - Acceso opcional a `https://ovc.catastro.meh.es/*`: enviar al Catastro la referencia catastral escrita por el usuario. Se pide con un clic.
 - Sin código remoto. Sin content scripts.
 
 ## Privacidad (pestaña "Privacy practices")
 - Política: URL pública de `docs/privacy.html`.
-- Datos que recopila el desarrollador: ninguno. La referencia catastral se envía directamente al Catastro. Revisa con un abogado cómo declararlo.
+- Datos que recopila el desarrollador: ninguno. La referencia catastral, o unas coordenadas para estimarla, se envían directamente al Catastro. Revisa con un abogado cómo declararlo.
 
 ## Declaración adicional por el mapa
 Sin permisos nuevos: las imágenes del mapa se cargan como imágenes desde ovc.catastro.meh.es y www.ign.es solo tras pulsar «Cargar mapa» (la política lo explica). El clic en una parcela usa el acceso opcional al Catastro ya declarado. Al rellenar «Privacy practices», consulta con un abogado si las coordenadas del área consultada deben declararse (por ejemplo como ubicación); el desarrollador no las recibe.

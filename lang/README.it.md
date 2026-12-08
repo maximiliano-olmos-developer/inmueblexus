@@ -52,6 +52,7 @@ INMUEBLEXUS è un’estensione di Chrome (Manifest V3) che interroga il **Catast
 | Rapporto base stampabile / «Salva come PDF» | 🧪 Implementato |
 | Ricerca di riferimenti catastali nel testo | 🧪 Novità della 0.2.0 |
 | Pulsante per cercare nell’annuncio aperto (permesso `scripting`) | ⚠️ Non confermato |
+| Stimare il riferimento dalla posizione approssimativa dell’annuncio (Consulta_RCCOOR) | 🧪 Implementato, testato con risposte sintetiche · ⚠️ non testato con annunci e servizio reali |
 | Clic su una particella della mappa per ottenere il riferimento | ⚠️ Non confermato |
 | Particelle urbane, più immobili per particella, Canarie | ⚠️ Non confermato |
 | Condizioni d’uso dei portali e dei servizi di Catastro e IGN | ⚠️ Non confermato |
@@ -73,7 +74,7 @@ Estensione 0.2.0 nel pannello laterale di Chrome con un annuncio aperto nella sc
 | :---: | :---: |
 | <img src="../assets/store/store-2-mapa-espana.jpg" alt="Map / Mapa"> | <img src="../assets/store/store-3-mapa-ortofoto.jpg" alt="Orthophoto / Ortofoto"> |
 
-> La pagina a sinistra appartiene a un portale immobiliare di terzi ed è mostrata solo come contesto. **INMUEBLEXUS non è affiliato ad alcun portale** e l’estensione non estrae prezzo, foto o descrizioni dagli annunci: può solo cercare, su richiesta, il riferimento catastale nel testo visibile.
+> La pagina a sinistra appartiene a un portale immobiliare di terzi ed è mostrata solo come contesto. **INMUEBLEXUS non è affiliato ad alcun portale** e l’estensione non estrae prezzo, foto o descrizioni dagli annunci: può solo cercare, su richiesta, il riferimento catastale nel testo visibile oppure, in mancanza, la posizione approssimativa per **stimare** la particella (sempre segnalata come stima).
 
 ---
 
@@ -117,7 +118,7 @@ flowchart LR
 cd extension
 npm install
 npm run build     # type-check + build extension/dist
-npm test          # 41 unit tests
+npm test          # 46 unit tests
 ```
 
 1. Apri `chrome://extensions` → attiva la **Modalità sviluppatore** → **Carica estensione non pacchettizzata** → seleziona `extension/dist`.

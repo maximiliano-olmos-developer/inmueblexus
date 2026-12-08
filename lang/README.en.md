@@ -52,6 +52,7 @@ INMUEBLEXUS is a Chrome extension (Manifest V3) that looks up a Spanish property
 | Printable basic report / "Save as PDF" | 🧪 Implemented |
 | Cadastral-reference finder in text | 🧪 New in 0.2.0 |
 | Button to search the open listing (`scripting` permission) | ⚠️ Unconfirmed |
+| Estimate the reference from the listing's approximate location (Consulta_RCCOOR) | 🧪 Implemented, tested with synthetic responses · ⚠️ untested with real listings and service |
 | Click a parcel on the map to get its reference | ⚠️ Unconfirmed |
 | Urban parcels, several properties per parcel, Canary Islands | ⚠️ Unconfirmed |
 | Terms of use of listing portals and of the Catastro and IGN services | ⚠️ Unconfirmed |
@@ -73,7 +74,7 @@ Extension 0.2.0 in Chrome's side panel with a listing open in the tab (7 Dec 202
 | :---: | :---: |
 | <img src="../assets/store/store-2-mapa-espana.jpg" alt="Map / Mapa"> | <img src="../assets/store/store-3-mapa-ortofoto.jpg" alt="Orthophoto / Ortofoto"> |
 
-> The page on the left belongs to a third-party property portal and is shown only as context. **INMUEBLEXUS is not affiliated with any portal**, and the extension does not extract price, photos or descriptions from listings: it can only search, on demand, for the cadastral reference in the visible text.
+> The page on the left belongs to a third-party property portal and is shown only as context. **INMUEBLEXUS is not affiliated with any portal**, and the extension does not extract price, photos or descriptions from listings: it can only search, on demand, for the cadastral reference in the visible text or, failing that, its approximate location to **estimate** the parcel (always flagged as an estimate).
 
 ---
 
@@ -117,7 +118,7 @@ flowchart LR
 cd extension
 npm install
 npm run build     # type-check + build extension/dist
-npm test          # 41 unit tests
+npm test          # 46 unit tests
 ```
 
 1. Open `chrome://extensions` → enable **Developer mode** → **Load unpacked** → select `extension/dist`.

@@ -26,6 +26,13 @@ export const SOURCES: SourceRecord[] = [
     limitations: ['Devuelve un punto de referencia, no el contorno de la parcela.'], implementation: 'implemented', verification: 'documented',
   },
   {
+    id: 'catastro-rccoor', name: 'Catastro: referencia catastral de un punto (coordenadas)', organization: 'Dirección General del Catastro',
+    docsUrl: 'https://www.catastro.hacienda.gob.es/ayuda/servicios_web.htm', type: 'Servicio web (ASMX)',
+    endpoint: 'https://ovc.catastro.meh.es/ovcservweb/OVCSWLocalizacionRC/OVCCoordenadas.asmx', format: 'XML', auth: 'none',
+    license: null, coverage: 'España salvo País Vasco y Navarra', updateFrequency: null,
+    limitations: ['Devuelve la parcela que contiene el punto. Si el punto del anuncio es aproximado, la parcela es una estimación y puede ser una vecina.'], implementation: 'implemented', verification: 'documented',
+  },
+  {
     id: 'catastro-inspire', name: 'Catastro: servicios INSPIRE (parcelas, edificios, direcciones)', organization: 'Dirección General del Catastro',
     docsUrl: 'https://ovc.catastro.meh.es/INSPIRE/', type: 'WFS INSPIRE', endpoint: null, format: null, auth: 'none',
     license: null, coverage: 'España salvo País Vasco y Navarra', updateFrequency: null,

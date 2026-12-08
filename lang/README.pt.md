@@ -52,6 +52,7 @@ O INMUEBLEXUS é uma extensão do Chrome (Manifest V3) que consulta o **Catastro
 | Relatório básico imprimível / «Guardar como PDF» | 🧪 Implementado |
 | Pesquisa de referências cadastrais em texto | 🧪 Novo na 0.2.0 |
 | Botão para pesquisar no anúncio aberto (permissão `scripting`) | ⚠️ Por confirmar |
+| Estimar a referência pela localização aproximada do anúncio (Consulta_RCCOOR) | 🧪 Implementado, testado com respostas sintéticas · ⚠️ não testado com anúncios e serviço reais |
 | Clique numa parcela do mapa para obter a referência | ⚠️ Por confirmar |
 | Parcelas urbanas, vários imóveis por parcela, Canárias | ⚠️ Por confirmar |
 | Condições de utilização dos portais e dos serviços do Catastro e do IGN | ⚠️ Por confirmar |
@@ -73,7 +74,7 @@ Extensão 0.2.0 no painel lateral do Chrome com um anúncio aberto no separador 
 | :---: | :---: |
 | <img src="../assets/store/store-2-mapa-espana.jpg" alt="Map / Mapa"> | <img src="../assets/store/store-3-mapa-ortofoto.jpg" alt="Orthophoto / Ortofoto"> |
 
-> A página à esquerda pertence a um portal imobiliário de terceiros e serve apenas de contexto. **O INMUEBLEXUS não é afiliado a nenhum portal** e a extensão não extrai preço, fotos nem descrições dos anúncios: só pode procurar, a pedido, a referência cadastral no texto visível.
+> A página à esquerda pertence a um portal imobiliário de terceiros e serve apenas de contexto. **O INMUEBLEXUS não é afiliado a nenhum portal** e a extensão não extrai preço, fotos nem descrições dos anúncios: só pode procurar, a pedido, a referência cadastral no texto visível ou, na falta dela, a localização aproximada para **estimar** a parcela (sempre assinalada como estimativa).
 
 ---
 
@@ -117,7 +118,7 @@ flowchart LR
 cd extension
 npm install
 npm run build     # type-check + build extension/dist
-npm test          # 41 unit tests
+npm test          # 46 unit tests
 ```
 
 1. Abra `chrome://extensions` → ative o **Modo de programador** → **Carregar sem compactação** → selecione `extension/dist`.

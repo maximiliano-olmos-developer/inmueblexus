@@ -52,6 +52,7 @@ INMUEBLEXUS est une extension Chrome (Manifest V3) qui interroge le **Catastro**
 | Rapport de base imprimable / « Enregistrer en PDF » | 🧪 Implémenté |
 | Recherche de références cadastrales dans un texte | 🧪 Nouveau en 0.2.0 |
 | Bouton de recherche dans l’annonce ouverte (permission `scripting`) | ⚠️ Non confirmé |
+| Estimer la référence d’après l’emplacement approximatif de l’annonce (Consulta_RCCOOR) | 🧪 Implémenté, testé avec des réponses synthétiques · ⚠️ non testé avec de vraies annonces ni le service réel |
 | Clic sur une parcelle pour obtenir sa référence | ⚠️ Non confirmé |
 | Parcelles urbaines, plusieurs biens par parcelle, Canaries | ⚠️ Non confirmé |
 | Conditions d’utilisation des portails et des services du Catastro et de l’IGN | ⚠️ Non confirmé |
@@ -73,7 +74,7 @@ Extension 0.2.0 dans le panneau latéral de Chrome, avec une annonce ouverte dan
 | :---: | :---: |
 | <img src="../assets/store/store-2-mapa-espana.jpg" alt="Map / Mapa"> | <img src="../assets/store/store-3-mapa-ortofoto.jpg" alt="Orthophoto / Ortofoto"> |
 
-> La page de gauche appartient à un portail immobilier tiers et n’est montrée que comme contexte. **INMUEBLEXUS n’est affilié à aucun portail**, et l’extension n’extrait ni prix, ni photos, ni descriptions des annonces : elle peut seulement chercher, à la demande, la référence cadastrale dans le texte visible.
+> La page de gauche appartient à un portail immobilier tiers et n’est montrée que comme contexte. **INMUEBLEXUS n’est affilié à aucun portail**, et l’extension n’extrait ni prix, ni photos, ni descriptions des annonces : elle peut seulement chercher, à la demande, la référence cadastrale dans le texte visible ou, à défaut, l’emplacement approximatif pour **estimer** la parcelle (toujours signalée comme estimation).
 
 ---
 
@@ -117,7 +118,7 @@ flowchart LR
 cd extension
 npm install
 npm run build     # type-check + build extension/dist
-npm test          # 41 unit tests
+npm test          # 46 unit tests
 ```
 
 1. Ouvrir `chrome://extensions` → activer le **mode développeur** → **Charger l’extension non empaquetée** → choisir `extension/dist`.

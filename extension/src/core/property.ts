@@ -8,6 +8,8 @@ export interface Coordinates { lat: number; lon: number }
 export interface PropertyRecord {
   id: string; createdAt: string; updatedAt: string;
   listing: { portal: PortalId | null; url: string | null };
+  /** How the reference reached the record. 'estimated' = guessed from the listing's approximate location, never from a document. */
+  rcOrigin?: 'user' | 'listing_text' | 'map' | 'estimated';
   rc: Field<string>; classification: Field<'urbano' | 'rustico'>;
   address: Field<string>; municipality: Field<string>; province: Field<string>; postalCode: Field<string>;
   use: Field<string>; builtAreaM2: Field<number>; year: Field<number>; coordinates: Field<Coordinates>;
@@ -57,6 +59,10 @@ export function findDiscrepancies(p: PropertyRecord, tolerance = 0.1): Discrepan
       out.push({ id: 'area', severity: 'warning', title: 'La superficie del anuncio no coincide con la catastral',
         detail: `El usuario declara ${dec} m² y el Catastro indica ${cat} m² de superficie construida (diferencia ${(diff * 100).toFixed(0)} %). Puede deberse a criterios de medición distintos o a una reforma sin actualizar. Hay que confirmarlo con la documentación.` });
     }
+  }
+  if (p.rcOrigin === 'estimated') {
+    out.push({ id: 'rc-estimated', severity: 'warning', title: 'La referencia catastral es una estimación',
+      detail: 'Se obtuvo a partir de la ubicación aproximada del anuncio, no de un documento. Los portales suelen mostrar una ubicación aproximada y el punto puede caer en una parcela vecina. Confirma la referencia con el recibo del IBI, la escritura o la nota simple antes de fiarte de estos datos.' });
   }
   if (p.rc.status === 'official' && p.coordinates.status !== 'official') {
     out.push({ id: 'coords', severity: 'info', title: 'Sin coordenadas oficiales', detail: 'No se pudieron obtener las coordenadas del Catastro, así que no se muestra ubicación en el mapa.' });
