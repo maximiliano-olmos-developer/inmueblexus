@@ -9,7 +9,7 @@ export interface PropertyRecord {
   id: string; createdAt: string; updatedAt: string;
   listing: { portal: PortalId | null; url: string | null };
   /** How the reference reached the record. 'estimated' = guessed from the listing's approximate location, never from a document. */
-  rcOrigin?: 'user' | 'listing_text' | 'map' | 'estimated';
+  rcOrigin?: 'user' | 'listing_text' | 'map' | 'address' | 'estimated';
   rc: Field<string>; classification: Field<'urbano' | 'rustico'>;
   address: Field<string>; municipality: Field<string>; province: Field<string>; postalCode: Field<string>;
   use: Field<string>; builtAreaM2: Field<number>; year: Field<number>; coordinates: Field<Coordinates>;

@@ -38,7 +38,7 @@ INMUEBLEXUS ist eine Chrome-Erweiterung (Manifest V3), die eine spanische Immobi
 <a id="status"></a>
 ## 02 · Ehrlicher Status
 
-**Version 0.2.0 (unveröffentlicht) · Phase 0 und erster vertikaler Schnitt (technisches MVP).** Die Statusangaben sind wörtlich gemeint: Als getestet gilt nur, was wirklich getestet wurde.
+**Version 0.4.0 (unveröffentlicht) · Phase 0 und erster vertikaler Schnitt (technisches MVP).** Die Statusangaben sind wörtlich gemeint: Als getestet gilt nur, was wirklich getestet wurde.
 
 | Funktion | Status |
 | --- | --- |
@@ -53,6 +53,9 @@ INMUEBLEXUS ist eine Chrome-Erweiterung (Manifest V3), die eine spanische Immobi
 | Suche nach Katasterreferenzen im Text | 🧪 Neu in 0.2.0 |
 | Schaltfläche zur Suche im geöffneten Inserat (Berechtigung `scripting`) | ⚠️ Unbestätigt |
 | Referenz anhand des ungefähren Standorts des Inserats schätzen (Consulta_RCCOOR) | 🧪 Implementiert, mit synthetischen Antworten getestet · ⚠️ nicht mit echten Inseraten und Dienst getestet |
+| Suche nach Adresse (Consulta_DNPLOC) | 🧪 Implementiert, mit synthetischen Antworten getestet · ⚠️ nicht mit dem echten Dienst getestet |
+| Automatisches Lesen des Inserats: Referenz oder ungefährer Standort (optional) | 🧪 Implementiert, mit synthetischen Antworten getestet · ⚠️ nicht mit echten Inseraten getestet |
+| Akten exportieren und importieren (lokale JSON-Sicherung) | 🧪 |
 | Klick auf ein Flurstück zur Referenz | ⚠️ Unbestätigt |
 | Städtische Flurstücke, mehrere Objekte je Flurstück, Kanarische Inseln | ⚠️ Unbestätigt |
 | Nutzungsbedingungen der Portale sowie der Dienste von Catastro und IGN | ⚠️ Unbestätigt |
@@ -118,7 +121,7 @@ flowchart LR
 cd extension
 npm install
 npm run build     # type-check + build extension/dist
-npm test          # 46 unit tests
+npm test          # 58 unit tests
 ```
 
 1. `chrome://extensions` öffnen → **Entwicklermodus** aktivieren → **Entpackte Erweiterung laden** → `extension/dist` wählen.
@@ -154,7 +157,7 @@ Vom Portal wird nur **auf Abruf** die Katasterreferenz im sichtbaren Text gesuch
 - Mit **einem** echten ländlichen Flurstück getestet; städtische, Mehrobjekt- und Kanaren-Fälle stehen aus.
 - Die Inseratssuche und der Klick auf Flurstücke sind **unbestätigt**.
 - Die Nutzungsbedingungen der Portale sowie der Dienste von Catastro und IGN sind vor der Veröffentlichung zu prüfen.
-- Version 0.2.0 ist **nicht** im Chrome Web Store veröffentlicht.
+- Version 0.4.0 ist **nicht** im Chrome Web Store veröffentlicht.
 
 ---
 

@@ -55,7 +55,8 @@ Investigar un inmueble con datos oficiales del Catastro y generar un expediente 
 - `storage`: guarda expedientes y ajustes en el dispositivo.
 - `activeTab`: solo cuando el usuario pulsa el icono, da acceso temporal a la pestaña activa, usado para leer su URL y para la búsqueda local de la referencia.
 - `scripting`: solo cuando el usuario pulsa «Buscar o estimar la referencia en el anuncio abierto», ejecuta en la pestaña activa (limitado a anuncios de Idealista, Fotocasa, Habitaclia y Pisos.com) una función que busca el patrón de referencia catastral en el texto visible y devuelve solo las coincidencias al panel o, si no hay ninguna, pares de coordenadas encontrados en metadatos, enlaces de mapa o datos incrustados. El texto de la página no se guarda ni se envía.
-- Acceso opcional a `https://ovc.catastro.meh.es/*`: enviar al Catastro la referencia catastral escrita por el usuario. Se pide con un clic.
+- Acceso opcional a `https://ovc.catastro.meh.es/*`: enviar al Catastro la referencia catastral, la dirección escrita por el usuario o coordenadas para estimar la parcela. Se pide con un clic.
+- Acceso opcional a `https://*.idealista.com/*`, `*.idealista.pt`, `*.idealista.it`, `*.fotocasa.es`, `*.habitaclia.com` y `*.pisos.com`: solo cuando el usuario pulsa el botón del anuncio, para poder leer la dirección de la pestaña activa y ejecutar la búsqueda local sin pulsar antes el icono de la barra. Acceso opcional a `https://www.cartociudad.es/*`: solo para la lectura automática, cuando el anuncio no publica coordenadas, enviar el nombre del lugar del título y situarlo en el mapa. La lectura automática está desactivada por defecto. No hay `host_permissions` obligatorios ni scripts de contenido.
 - Sin código remoto. Sin content scripts.
 
 ## Privacidad (pestaña "Privacy practices")
@@ -63,4 +64,4 @@ Investigar un inmueble con datos oficiales del Catastro y generar un expediente 
 - Datos que recopila el desarrollador: ninguno. La referencia catastral, o unas coordenadas para estimarla, se envían directamente al Catastro. Revisa con un abogado cómo declararlo.
 
 ## Declaración adicional por el mapa
-Sin permisos nuevos: las imágenes del mapa se cargan como imágenes desde ovc.catastro.meh.es y www.ign.es solo tras pulsar «Cargar mapa» (la política lo explica). El clic en una parcela usa el acceso opcional al Catastro ya declarado. Al rellenar «Privacy practices», consulta con un abogado si las coordenadas del área consultada deben declararse (por ejemplo como ubicación); el desarrollador no las recibe.
+Permisos de portales: opcionales y descritos arriba. Las imágenes del mapa se cargan como imágenes desde ovc.catastro.meh.es y www.ign.es solo tras pulsar «Cargar mapa» (la política lo explica). El clic en una parcela usa el acceso opcional al Catastro ya declarado. Al rellenar «Privacy practices», consulta con un abogado si las coordenadas del área consultada deben declararse (por ejemplo como ubicación); el desarrollador no las recibe.

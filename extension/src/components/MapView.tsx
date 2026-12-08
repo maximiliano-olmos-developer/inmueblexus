@@ -9,9 +9,9 @@ const JUMPS: { label: string; v: View }[] = [
 const MIN_Z = 4; const MAX_Z = 19; const PICK_Z = 15;
 type Stats = Record<WmsLayer['id'], { ok: number; err: number }>;
 
-interface Props { access: boolean | null; onNeedAccess: () => Promise<boolean>; onPick: (rc14: string, address: string | null) => void }
+interface Props { access: boolean | null; onNeedAccess: () => Promise<boolean>; onPick: (rc14: string, address: string | null) => void; focus?: { lat: number; lon: number; z: number; nonce: number } | null }
 
-export function MapView({ access, onNeedAccess, onPick }: Props) {
+export function MapView({ access, onNeedAccess, onPick, focus }: Props) {
   const [on, setOn] = useState(false);
   const [view, setView] = useState<View>(START);
   const [size, setSize] = useState({ w: 340, h: 420 });
@@ -23,6 +23,9 @@ export function MapView({ access, onNeedAccess, onPick }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number; moved: number; view: View } | null>(null);
   const lastWheel = useRef(0);
+
+  // A location detected in a listing: opens the map there. Only runs when the user asks (the panel sets `focus` on a click).
+  useEffect(() => { if (!focus) return; setOn(true); setView({ lon: focus.lon, lat: focus.lat, z: focus.z }); setPin({ lon: focus.lon, lat: focus.lat }); }, [focus?.nonce]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const zoomBy = (d: number) => setView((v) => ({ ...v, z: Math.max(MIN_Z, Math.min(MAX_Z, v.z + d)) }));
 

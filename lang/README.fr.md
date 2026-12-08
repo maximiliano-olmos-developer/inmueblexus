@@ -38,7 +38,7 @@ INMUEBLEXUS est une extension Chrome (Manifest V3) qui interroge le **Catastro**
 <a id="status"></a>
 ## 02 · État réel
 
-**Version 0.2.0 (non publiée) · Phase 0 et première tranche verticale (MVP technique).** Les statuts sont littéraux : seul ce qui a réellement été testé est marqué comme testé.
+**Version 0.4.0 (non publiée) · Phase 0 et première tranche verticale (MVP technique).** Les statuts sont littéraux : seul ce qui a réellement été testé est marqué comme testé.
 
 | Fonction | État |
 | --- | --- |
@@ -53,6 +53,9 @@ INMUEBLEXUS est une extension Chrome (Manifest V3) qui interroge le **Catastro**
 | Recherche de références cadastrales dans un texte | 🧪 Nouveau en 0.2.0 |
 | Bouton de recherche dans l’annonce ouverte (permission `scripting`) | ⚠️ Non confirmé |
 | Estimer la référence d’après l’emplacement approximatif de l’annonce (Consulta_RCCOOR) | 🧪 Implémenté, testé avec des réponses synthétiques · ⚠️ non testé avec de vraies annonces ni le service réel |
+| Recherche par adresse (Consulta_DNPLOC) | 🧪 Implémenté, testé avec des réponses synthétiques · ⚠️ non testé avec le service réel |
+| Lecture automatique de l’annonce : référence ou emplacement approximatif (optionnel) | 🧪 Implémenté, testé avec des réponses synthétiques · ⚠️ non testé avec de vraies annonces |
+| Exporter et importer les dossiers (sauvegarde JSON locale) | 🧪 |
 | Clic sur une parcelle pour obtenir sa référence | ⚠️ Non confirmé |
 | Parcelles urbaines, plusieurs biens par parcelle, Canaries | ⚠️ Non confirmé |
 | Conditions d’utilisation des portails et des services du Catastro et de l’IGN | ⚠️ Non confirmé |
@@ -118,7 +121,7 @@ flowchart LR
 cd extension
 npm install
 npm run build     # type-check + build extension/dist
-npm test          # 46 unit tests
+npm test          # 58 unit tests
 ```
 
 1. Ouvrir `chrome://extensions` → activer le **mode développeur** → **Charger l’extension non empaquetée** → choisir `extension/dist`.
@@ -154,7 +157,7 @@ Du portail, elle ne cherche que, **à la demande**, la référence cadastrale da
 - Testé avec **une** parcelle rurale réelle ; cas urbains, multi-biens et Canaries en attente.
 - Le bouton de recherche dans l’annonce et le clic sur parcelle sont **non confirmés**.
 - Les conditions d’utilisation des portails et des services du Catastro et de l’IGN restent à examiner avant publication.
-- La version 0.2.0 n’est **pas publiée** sur le Chrome Web Store.
+- La version 0.4.0 n’est **pas publiée** sur le Chrome Web Store.
 
 ---
 

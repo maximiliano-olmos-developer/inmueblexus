@@ -36,3 +36,7 @@ dl { margin: 0; } .frow { display: grid; grid-template-columns: 38% 1fr; gap: 8p
 .map .pin { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--red); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--red); pointer-events: none; }
 .mapbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; } .mapbar .btn { padding: 4px 10px; } .chk { display: inline-flex; gap: 4px; align-items: center; font-weight: 400; } .chk input { width: auto; }
 .small { font-size: 11px; }
+/* narrow side panel: nothing may push the layout sideways */
+body { overflow-x: hidden; } .app, .content, .card, .grid2 > * { min-width: 0; max-width: 100%; } .content { overflow-x: hidden; }
+.card p, .alert, .cands li, label, .muted, .evid, .val { overflow-wrap: anywhere; } .row { flex-wrap: wrap; } .btn { white-space: normal; text-align: center; }
+.frow .linkbtn { margin-top: 4px; }
