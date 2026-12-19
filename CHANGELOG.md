@@ -47,3 +47,16 @@
 - Fusión con el cambio automático de anuncio (`runId`): las respuestas del BOE que llegan tarde no se escriben en el expediente de otro anuncio.
 - `jsdom` como dependencia de desarrollo (lo necesita `boe.test.ts`).
 - 131 pruebas (antes 119; 12 nuevas del BOE), todas con páginas SINTÉTICAS. **SIN contrastar con el portal real** (`bash scripts/check-boe.sh`). Estado: IMPLEMENTADO / PROBADO con fixtures, no VERIFICADO.
+
+## 0.7.1 (sin publicar, 19/12/2026)
+- Lema «INVESTIGA. DECIDE. COMPRA.» bajo el nombre en la cabecera del panel lateral. Solo cambio visual; sin cambios de permisos ni de datos.
+
+## 0.7.2 (sin publicar, 19/12/2026)
+- Panel «Fuentes»: se registran los endpoints que **respondieron en un sondeo real** del 19/12/2026 (`scripts/probe-fuentes.mjs`, HTTP 200, CORS abierto): IGN/CNIG (WMS PNOA y APIs de features), SIGPAC (WMS), INE (API JSON), BOE (datos abiertos: sumario y legislación consolidada) y Catastro INSPIRE (WFS GetCapabilities). Quedan como «Probada con el servicio real» pero **«No integrada»**: solo prueba que el endpoint existe. No hay conectores, ni licencias revisadas, ni contraste de datos.
+- CartoCiudad: la URL candidata `wfs-comunidad/services` dio 404 (URL incorrecta, no prueba que el servicio no exista). AEMET sin clave devuelve 0 bytes: sigue REQUIERE CREDENCIALES.
+- Incluye el lema de la 0.7.1.
+
+## 0.7.3 (sin publicar, 19/12/2026)
+- Panel «Fuentes»: IGN/CNIG y SIGPAC con las capas **reales** leídas del GetCapabilities del 19/12/2026. PNOA: `OI.OrthoimageCoverage` (la que ya usa la pestaña Mapa), `OI.MosaicElement` y `fondo`; la entrada pasa a «Implementada» solo como fondo de ortofoto (comprobada en Chrome el 7/12/2026). SIGPAC: `AU.Sigpac:recinto`, `e_paisaje`, `e_paisaje_linea`, `e_paisaje_punto` y `linea_declaracion`, todas consultables; el servicio declara GetFeatureInfo y los CRS EPSG:3857, 4326, 4258 y 25829-25831. SIGPAC sigue «No integrada».
+- `scripts/probe-sigpac.mjs`: pide una respuesta real de GetFeatureInfo sobre `AU.Sigpac:recinto` para saber qué atributos y formato devuelve antes de escribir el conector.
+

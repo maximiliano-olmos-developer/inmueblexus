@@ -375,7 +375,7 @@ function App() {
   const hasData = prop.rc.status === 'official';
   return (
     <div className="app">
-      <header className="top"><div><strong className="brand">INMUEBLEXUS</strong><span className="muted"> Property Intelligence</span></div></header>
+      <header className="top"><div><strong className="brand">INMUEBLEXUS</strong><span className="muted"> Property Intelligence</span><div className="lema">INVESTIGA. DECIDE. COMPRA.</div></div></header>
       <nav className="tabs" role="tablist">
         {([['analyze', 'Analizar'], ['map', 'Mapa'], ['saved', `Guardados (${saved.length})`], ['sources', 'Fuentes']] as const).map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{l}</button>)}
       </nav>
