@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "INMUEBLEXUS",
   "short_name": "INMUEBLEXUS",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Investiga un inmueble con datos oficiales del Catastro y genera un expediente con fuentes, fechas y limitaciones.",
   "minimum_chrome_version": "116",
   "icons": {

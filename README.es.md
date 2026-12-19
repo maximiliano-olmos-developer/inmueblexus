@@ -1,0 +1,141 @@
+<div align="center">
+
+<p><a href="README.md"><img src="https://img.shields.io/badge/%F0%9F%87%AC%F0%9F%87%A7%20English-161B22?style=for-the-badge&labelColor=07132D" alt="English"></a> <a href="README.es.md"><img src="https://img.shields.io/badge/%F0%9F%87%AA%F0%9F%87%B8%20Espa%C3%B1ol-00D9FF?style=for-the-badge&labelColor=07132D" alt="Español"></a> <a href="README.de.md"><img src="https://img.shields.io/badge/%F0%9F%87%A9%F0%9F%87%AA%20Deutsch-161B22?style=for-the-badge&labelColor=07132D" alt="Deutsch"></a> <a href="README.pt.md"><img src="https://img.shields.io/badge/%F0%9F%87%B5%F0%9F%87%B9%20Portugu%C3%AAs-161B22?style=for-the-badge&labelColor=07132D" alt="Português"></a> <a href="README.zh.md"><img src="https://img.shields.io/badge/%F0%9F%87%A8%F0%9F%87%B3%20%E4%B8%AD%E6%96%87-161B22?style=for-the-badge&labelColor=07132D" alt="中文"></a> <a href="README.pl.md"><img src="https://img.shields.io/badge/%F0%9F%87%B5%F0%9F%87%B1%20Polski-161B22?style=for-the-badge&labelColor=07132D" alt="Polski"></a> <a href="README.ru.md"><img src="https://img.shields.io/badge/%F0%9F%87%B7%F0%9F%87%BA%20%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-161B22?style=for-the-badge&labelColor=07132D" alt="Русский"></a></p>
+
+<img src="docs/assets/ui/hero-es.svg" alt="INMUEBLEXUS" width="100%">
+<!-- contador:inicio -->
+<p align="center"><img src="https://komarev.com/ghpvc/?username=maximiliano-olmos-developer-inmueblexus&label=%F0%9F%91%81%20VISITAS&color=00d4ff&style=for-the-badge" alt="VISITAS"></p>
+<!-- contador:fin -->
+
+<a href="#a-what"><img src="docs/assets/ui/nav-es-what.svg" alt="QUÉ ES" height="44"></a> <a href="#a-feat"><img src="docs/assets/ui/nav-es-feat.svg" alt="FUNCIONES" height="44"></a> <a href="#a-how"><img src="docs/assets/ui/nav-es-how.svg" alt="CÓMO FUNCIONA" height="44"></a> <a href="#a-gal"><img src="docs/assets/ui/nav-es-gal.svg" alt="GALERÍA" height="44"></a> <a href="#a-stack"><img src="docs/assets/ui/nav-es-stack.svg" alt="TECNOLOGÍA" height="44"></a> <a href="#a-lic"><img src="docs/assets/ui/nav-es-lic.svg" alt="LICENCIA" height="44"></a>
+
+<h3>Extensión de Chrome en panel lateral que contrasta un inmueble con el Catastro oficial de España: cada dato con su fuente y su fecha, guardado en un expediente trazable. Nada inventado.</h3>
+
+<img src="https://img.shields.io/badge/versi%C3%B3n-0.4.1%20%C2%B7%20sin%20publicar-FFB52E?style=for-the-badge&labelColor=07132D" alt="0.4.0"> <a href="https://wa.me/34613191271"><img src="https://img.shields.io/badge/WhatsApp-%2B34%20613%20191%20271-25D366?style=for-the-badge&labelColor=07132D&logo=whatsapp&logoColor=white" alt="WhatsApp"></a> <a href="mailto:maximilianolmos89@gmail.com"><img src="https://img.shields.io/badge/Correo-email-EA4335?style=for-the-badge&labelColor=07132D&logo=gmail&logoColor=white" alt="Correo"></a>
+
+<img src="docs/assets/ui/ticker-es.svg" alt="status" width="100%">
+<img src="docs/assets/ui/pulse.svg" alt="" width="100%">
+
+</div>
+
+<a id="a-what"></a>
+
+<img src="docs/assets/ui/section-es-1.svg" alt="QUÉ ES" width="100%">
+
+## ✨ Qué es
+
+Antes de comprar un inmueble en España deberías poder comprobar qué dice el registro oficial. **INMUEBLEXUS** toma una referencia catastral (escrita, pegada o, de forma opcional, detectada en el anuncio que tienes abierto), consulta el **Catastro** oficial (servicio de datos no protegidos) y muestra cada dato con su **fuente, fecha y estado de verificación**. Si la fuente no devuelve nada, dice *no disponible*: no adivina. Una referencia que solo es una estimación por la ubicación aproximada del anuncio se marca como tal. Sin backend, sin cuentas, sin pagos: los expedientes se quedan **en tu dispositivo**. Piloto previsto: Canarias (el servicio cubre toda España salvo País Vasco y Navarra). Proyecto independiente de Orbital Intelligence.
+
+<img src="docs/assets/ui/stats-es.svg" alt="stats" width="100%">
+
+> **Estado: versión 0.4.1, sin publicar.** Comprobado a mano en Chrome el 7 dic 2026 con la build 0.2.0: una consulta real de una parcela rústica (Vilalba, Lugo) y el mapa con foto aérea. **Todo lo añadido desde entonces** (lectura del anuncio abierto, estimación por ubicación, búsqueda por dirección, geocodificador, copias de seguridad) solo tiene pruebas unitarias con datos sintéticos. **Sin confirmar:** anuncios reales, el servicio de direcciones en vivo, el clic en una parcela, las parcelas urbanas y de Canarias, y las condiciones de uso de los portales y servicios implicados.
+
+<a id="a-feat"></a>
+
+<img src="docs/assets/ui/section-es-2.svg" alt="FUNCIONES" width="100%">
+
+## ⚡ Funciones
+
+<table>
+<tr><td width="50%"><img src="docs/assets/ui/feature-es-1.svg" width="100%"></td><td width="50%"><img src="docs/assets/ui/feature-es-2.svg" width="100%"></td></tr>
+<tr><td width="50%"><img src="docs/assets/ui/feature-es-3.svg" width="100%"></td><td width="50%"><img src="docs/assets/ui/feature-es-4.svg" width="100%"></td></tr>
+<tr><td width="50%"><img src="docs/assets/ui/feature-es-5.svg" width="100%"></td><td width="50%"><img src="docs/assets/ui/feature-es-6.svg" width="100%"></td></tr>
+</table>
+
+<a id="a-how"></a>
+
+<img src="docs/assets/ui/section-es-3.svg" alt="CÓMO FUNCIONA" width="100%">
+
+## 🔁 Cómo funciona
+
+<img src="docs/assets/ui/pipeline-es.svg" alt="pipeline" width="100%">
+
+```mermaid
+flowchart LR
+  N0["🔢 Referencia"]
+  N1["🏛️ Catastro"]
+  N2["🧾 Evidencia"]
+  N3["📁 Expediente"]
+  N4["🖨️ Informe"]
+  N0 --> N1 --> N2 --> N3 --> N4
+  style N0 fill:#0B1B3F,color:#fff,stroke:#00D9FF
+  style N1 fill:#0B1B3F,color:#fff,stroke:#873DFF
+  style N2 fill:#0B1B3F,color:#fff,stroke:#FFB52E
+  style N3 fill:#0B1B3F,color:#fff,stroke:#FF6B47
+  style N4 fill:#0B1B3F,color:#fff,stroke:#00D9FF
+```
+
+<a id="a-gal"></a>
+
+<img src="docs/assets/ui/section-es-4.svg" alt="GALERÍA" width="100%">
+
+## 📸 Galería
+
+<table>
+<tr><td width="33%" valign="top"><img src="assets/screenshots/01-consulta-catastro-datos-oficiales.png" alt="Consulta real al Catastro: parcela rústica, cada dato con fuente y fecha"><br><sub><b>Consulta real al Catastro: parcela rústica, cada dato con fuente y fecha</b></sub></td><td width="33%" valign="top"><img src="assets/screenshots/02-mapa-vista-espana.png" alt="Pestaña Mapa: vista de España con el marcador"><br><sub><b>Pestaña Mapa: vista de España con el marcador</b></sub></td><td width="33%" valign="top"><img src="assets/screenshots/03-mapa-ortofoto-parcela.png" alt="Pestaña Mapa: foto aérea de la parcela"><br><sub><b>Pestaña Mapa: foto aérea de la parcela</b></sub></td></tr>
+</table>
+
+Las capturas son de la build 0.2.0 y muestran solo el panel de la extensión. El concepto de diseño de `assets/concept/` es una maqueta, no una captura.
+
+<a id="a-stack"></a>
+
+<img src="docs/assets/ui/section-es-5.svg" alt="TECNOLOGÍA" width="100%">
+
+## 🛠️ Tecnología
+
+<p align="center">
+<img src="https://img.shields.io/badge/TypeScript-5.6-3178C6?style=for-the-badge&labelColor=07132D&logo=typescript&logoColor=white" alt="TypeScript">
+<img src="https://img.shields.io/badge/React-18-087EA4?style=for-the-badge&labelColor=07132D&logo=react&logoColor=white" alt="React">
+<img src="https://img.shields.io/badge/Vite-5-646CFF?style=for-the-badge&labelColor=07132D&logo=vite&logoColor=white" alt="Vite">
+<img src="https://img.shields.io/badge/Vitest-81%20tests-6E9F18?style=for-the-badge&labelColor=07132D&logo=vitest&logoColor=white" alt="Vitest">
+<img src="https://img.shields.io/badge/Chrome%20Manifest-V3-4285F4?style=for-the-badge&labelColor=07132D&logo=googlechrome&logoColor=white" alt="Chrome Manifest V3">
+<img src="https://img.shields.io/badge/GitHub%20Actions-CI-2088FF?style=for-the-badge&labelColor=07132D&logo=githubactions&logoColor=white" alt="GitHub Actions">
+<img src="https://img.shields.io/badge/fast--xml--parser-Catastro%20XML-555555?style=for-the-badge&labelColor=07132D&logo=xml&logoColor=white" alt="fast-xml-parser">
+</p>
+
+<img src="docs/assets/ui/section-es-6.svg" alt="EMPEZAR" width="100%">
+
+## 🚀 Empezar
+
+```bash
+cd extension
+npm install
+npm run build   # comprueba tipos y genera extension/dist
+npm test        # 81 pruebas unitarias
+```
+
+1. Abre `chrome://extensions`, activa el modo de desarrollador y elige **Cargar descomprimida** → `extension/dist`.
+2. Pulsa el icono: se abre el panel lateral.
+3. **Permitir acceso al Catastro**, escribe una referencia catastral real (14 o 20 caracteres; sale en el recibo del IBI) y pulsa **Consultar Catastro**.
+4. Guarda y abre el **informe básico**; «Descargar PDF» abre el diálogo de impresión: elige «Guardar como PDF».
+
+<img src="docs/assets/ui/section-es-7.svg" alt="ENLACES" width="100%">
+
+## 🔗 Enlaces
+
+- [Tabla de estado detallada y resumen técnico](documentation/PROJECT_OVERVIEW.es.md)
+- [Hoja de ruta](documentation/ROADMAP.md)
+- [Riesgos](documentation/RISKS.md)
+- [Registro de cambios](CHANGELOG.md)
+- [Política de privacidad](docs/privacy.html)
+- [WhatsApp](https://wa.me/34613191271)
+- [Email](mailto:maximilianolmos89@gmail.com)
+- [LinkedIn](https://www.linkedin.com/in/maximiliano-olmos-sanchez/)
+
+<a id="a-lic"></a>
+
+<img src="docs/assets/ui/section-es-8.svg" alt="LICENCIA" width="100%">
+
+## 📜 Licencia
+
+Todavía no se ha concedido ninguna licencia de código abierto: todos los derechos reservados. © 2026 [Maximiliano Olmos Sánchez](https://www.linkedin.com/in/maximiliano-olmos-sanchez/). Disponible para trabajo remoto en Europa, Asia, América y Oceanía.
+<img src="docs/assets/ui/pulse.svg" alt="" width="100%">
+
+<div align="center">
+
+<img src="assets/logo-inmueblexus-completo.png" width="120" alt="INMUEBLEXUS">
+
+Creado por **[Maximiliano Olmos Sánchez](https://www.linkedin.com/in/maximiliano-olmos-sanchez/)** · INMUEBLEXUS<br>
+**maximilianolmos89@gmail.com** · <b>Hecho en las Islas Canarias 🌴</b>
+
+</div>

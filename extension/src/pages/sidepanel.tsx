@@ -21,6 +21,7 @@ import { backupJson, deleteProperty, importProperties, listProperties, MAX_BACKU
 import { SOURCE_ERROR_ES, SourceError } from '../sources/errors';
 import { applyLookup, CATASTRO_ORIGIN, CatastroProvider } from '../sources/catastro';
 import { SOURCES } from '../sources/registry';
+import { decideSwitch, findSavedFor, hasWork, isFreshStamp, scanStamp, type PageStamp } from '../core/listingSwitch';
 
 const provider = new CatastroProvider();
 const origins = [`${CATASTRO_ORIGIN}/*`];
@@ -52,7 +53,10 @@ function App() {
   const [detected, setDetected] = useState<Detected | null>(null);
   const [focus, setFocus] = useState<{ lat: number; lon: number; z: number; nonce: number } | null>(null);
   const [pendingListing, setPendingListing] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const lastAuto = useRef<string | null>(null);
+  const lastTitle = useRef<string | null>(null);
+  const runId = useRef(0);
   const [addr, setAddr] = useState({ province: '', municipality: '', viaType: 'CL', street: '', number: '' });
   const [estimates, setEstimates] = useState<ParcelEstimate[] | null>(null);
   const [origin, setOrigin] = useState<{ rc: string; kind: NonNullable<PropertyRecord['rcOrigin']> } | null>(null);
@@ -89,6 +93,7 @@ function App() {
   }
   /** Reads the active listing tab and detects the cadastral reference and the approximate location. `auto` = no permission prompt, no noise if nothing is found. */
   async function analyzeTab(auto: boolean, tabOverride?: chrome.tabs.Tab) {
+    const my = ++runId.current; const current = () => my === runId.current; // a newer analysis (another listing) supersedes this one
     setPageBusy(true); setPendingListing(null); if (!auto) { setMsg(null); setFound(null); setEstimates(null); }
     try {
       if (!auto && !(await ensureAccess(true))) return setMsg({ kind: 'error', text: 'Sin permiso no puedo leer el anuncio ni consultar el Catastro.' });
@@ -96,10 +101,33 @@ function App() {
       if (!tab?.id || !tab.url) return auto ? undefined : setMsg({ kind: 'error', text: TAB_HELP });
       const l = detectPortal(tab.url);
       if (!l) return auto ? undefined : setMsg({ kind: 'info', text: 'La pestaña activa no es un anuncio de Idealista, Fotocasa, Habitaclia o Pisos.com. Abre el anuncio y vuelve a pulsar.' });
-      lastAuto.current = l.listingUrl; setFound(null); setEstimates(null);
+      const decision = decideSwitch(propRef.current, dRef.current, l.listingUrl, auto);
+      if (decision === 'ask') { setPendingListing(l.listingUrl); return; } // a dossier without a listing is never replaced by itself
+      const changed = lastAuto.current !== null && lastAuto.current !== l.listingUrl;
+      if (decision === 'switch') {
+        const arch = await archiveCurrent();
+        if (arch === 'full') { setPendingListing(l.listingUrl); return setMsg({ kind: 'error', text: 'Has alcanzado el límite de expedientes guardados en este dispositivo. Borra alguno y vuelve a intentarlo: no he cambiado de anuncio para no perder el expediente actual.' }); }
+        const prior = findSavedFor(await listProperties(), l.listingUrl);
+        if (prior) { // coming back to a listing already saved: open its dossier instead of creating a duplicate
+          startFresh(); propRef.current = prior; load(prior); setFound(null); setDetected(null); lastAuto.current = l.listingUrl;
+          return setNotice(`Este anuncio ya tenía un expediente guardado: lo he abierto.${arch === 'saved' ? ' El anterior se guardó en «Guardados».' : ''} Pulsa «Buscar o estimar la referencia en el anuncio abierto» si quieres volver a leer el anuncio.`);
+        }
+        startFresh();
+        setNotice(arch === 'saved' ? 'Anuncio nuevo detectado. El expediente anterior se guardó en «Guardados».' : 'Anuncio nuevo detectado: se empieza un expediente nuevo.');
+      } else setNotice(null);
+      lastAuto.current = l.listingUrl; setFound(null); setEstimates(null); setDetected(null);
+      setMsg({ kind: 'info', text: 'Leyendo el anuncio…' });
       setUrlInput(tab.url); setProp((p) => ({ ...p, listing: { portal: l.portal, url: l.listingUrl } }));
       const det: Detected = { url: l.listingUrl, portal: l.portal, refs: [], estimated: null, point: null, pointSource: null, place: null };
       const tabId = tab.id;
+      // Single-page sites change the address before the content: wait until the page shows THIS listing, never read the previous one by mistake.
+      let stamp: PageStamp | undefined;
+      for (let i = 0; i < 5; i++) {
+        try { const [st] = await chrome.scripting.executeScript({ target: { tabId }, func: scanStamp }); stamp = st?.result as PageStamp | undefined; } catch { stamp = undefined; }
+        if (isFreshStamp(stamp, tab.url, changed ? lastTitle.current : null)) break;
+        if (i < 4) await sleep(900);
+      }
+      if (!current()) return;
       const readPage = async () => {
         const [r1] = await chrome.scripting.executeScript({ target: { tabId }, func: scanPage, args: [RC_SOURCE, RC_FLAGS] });
         const refs = refsFromMatches(Array.isArray(r1?.result) ? r1.result : []);
@@ -110,20 +138,25 @@ function App() {
       };
       let got = await readPage();
       if (!got.refs.length && !got.pts.length && !got.place) { await sleep(2500); got = await readPage(); } // listings that render late
+      if (!current()) return;
+      const nowTab = await chrome.tabs.get(tabId).catch(() => null);
+      if (!nowTab?.url || detectPortal(nowTab.url)?.listingUrl !== l.listingUrl) return; // the user moved on: that navigation starts its own analysis
+      if (stamp?.title) lastTitle.current = stamp.title;
       det.refs = got.refs; det.place = got.place;
       if (got.refs.length === 1) {
         setRcInput(got.refs[0]); setOrigin({ rc: got.refs[0], kind: 'listing_text' }); setDetected(det);
         setMsg({ kind: 'info', text: 'El anuncio publica la referencia catastral. Consultando el Catastro…' });
-        await lookup(got.refs[0], 'listing_text'); return;
+        await lookup(got.refs[0], 'listing_text', my); return;
       }
       if (got.refs.length > 1) { setDetected(det); setFound(got.refs); return setMsg({ kind: 'info', text: `El anuncio menciona ${got.refs.length} referencias distintas. Elige la del inmueble.` }); }
       if (got.pts.length) {
         det.point = got.pts[0]; det.pointSource = 'page'; setDetected(det);
         setMsg({ kind: 'info', text: 'El anuncio no publica la referencia. Estimándola por su ubicación aproximada…' });
         const r = await estimateParcels(got.pts[0]);
+        if (!current()) return;
         setProp((p) => ({ ...p, queries: [...p.queries, ...r.queries] }));
         setEstimates(r.estimates);
-        if (r.estimates.length) { det.estimated = r.estimates[0].rc14; setDetected({ ...det }); setOrigin({ rc: r.estimates[0].rc14, kind: 'estimated' }); setRcInput(r.estimates[0].rc14); await lookup(r.estimates[0].rc14, 'estimated'); }
+        if (r.estimates.length) { det.estimated = r.estimates[0].rc14; setDetected({ ...det }); setOrigin({ rc: r.estimates[0].rc14, kind: 'estimated' }); setRcInput(r.estimates[0].rc14); await lookup(r.estimates[0].rc14, 'estimated', my); }
         else setMsg({ kind: 'info', text: 'El Catastro no devolvió ninguna parcela para la ubicación del anuncio. Búscala por dirección en la sección «Buscar por dirección».' });
         return;
       }
@@ -139,11 +172,25 @@ function App() {
       const q = (e as { queries?: PropertyRecord['queries'] }).queries; if (q) setProp((p) => ({ ...p, queries: [...p.queries, ...q] }));
       const se = e instanceof SourceError ? e : null;
       if (!auto || se) setMsg({ kind: 'error', text: se ? SOURCE_ERROR_ES[se.kind] : TAB_HELP });
-    } finally { setPageBusy(false); }
+    } finally { if (my === runId.current) setPageBusy(false); }
+  }
+  async function archiveCurrent(): Promise<'none' | 'saved' | 'full'> {
+    const p = propRef.current; const f = dRef.current;
+    if (!hasWork(p, f)) return 'none';
+    const rec = withDeclared(p, { price: num(f.price), areaM2: num(f.area), rooms: num(f.rooms), notes: f.notes });
+    if (!(await saveProperty(rec))) return 'full';
+    await refresh(); return 'saved';
+  }
+  /** New empty dossier for the next listing. Unlike `reset`, it keeps the messages and the last-analysed marker the caller sets next. */
+  function startFresh() {
+    const empty = { price: '', area: '', rooms: '', notes: '' };
+    const np = newProperty(crypto.randomUUID()); propRef.current = np; dRef.current = empty;
+    setProp(np); setD(empty); setRcInput(''); setUrlInput(''); setCandidates([]); setEstimates(null); setOrigin(null); setDetected(null); setFound(null); setPendingListing(null);
   }
   const autoFind = () => analyzeTab(false);
   const analyzeRef = useRef(analyzeTab); analyzeRef.current = analyzeTab;
   const propRef = useRef(prop); propRef.current = prop;
+  const dRef = useRef(d); dRef.current = d;
 
   useEffect(() => { kvGet<{ autoRead?: boolean }>('settings').then((v) => setSettings({ autoRead: !!v?.autoRead })); }, []);
   // Automatic reading: only when the user turned it on AND the optional permissions are still granted.
@@ -159,12 +206,11 @@ function App() {
           const l = detectPortal(tab.url); if (!l || (l.portal === 'idealista' && !l.listingId)) return;
           if (lastAuto.current === l.listingUrl) return;
           if (!(await chrome.permissions.contains({ origins: [...origins, ...portalOrigins] }))) return;
-          if (propRef.current.rc.value) { setPendingListing(l.listingUrl); return; } // never overwrite work in progress
           void analyzeRef.current(true, tab);
         } catch { /* no tab access yet: stay quiet */ }
       }, 1500);
     };
-    const onUpd = (_id: number, info: chrome.tabs.TabChangeInfo, t: chrome.tabs.Tab) => { if (info.status === 'complete' && t.active) check(); };
+    const onUpd = (_id: number, info: chrome.tabs.TabChangeInfo, t: chrome.tabs.Tab) => { if ((info.status === 'complete' || info.url) && t.active) check(); }; // info.url: single-page navigation never reports 'complete'
     chrome.tabs.onActivated.addListener(check); chrome.tabs.onUpdated.addListener(onUpd); check();
     return () => { clearTimeout(timer); chrome.tabs.onActivated.removeListener(check); chrome.tabs.onUpdated.removeListener(onUpd); };
   }, [settings.autoRead]);
@@ -230,12 +276,13 @@ function App() {
     void lookup(rc14);
   }
 
-  async function lookup(rcRaw: string, kindOverride?: NonNullable<PropertyRecord['rcOrigin']>) {
+  async function lookup(rcRaw: string, kindOverride?: NonNullable<PropertyRecord['rcOrigin']>, guard?: number) {
     const r = parseRc(rcRaw);
     if (!r.ok) return setMsg({ kind: 'error', text: RC_ERROR_ES[r.reason] });
     setBusy(true); setMsg(null); setCandidates([]);
     try {
       const res = await provider.getByIdentifier(r.rc);
+      if (guard !== undefined && guard !== runId.current) return; // the user already moved to another listing: do not write this answer into the new dossier
       const kind = kindOverride ?? (origin && r.rc.startsWith(origin.rc.slice(0, 14)) ? origin.kind : 'user');
       if (res.kind === 'parcel') { setCandidates(res.candidates); setProp((p) => ({ ...applyLookup(p, p.id, res), rcOrigin: kind })); setMsg({ kind: 'info', text: `La parcela tiene ${res.candidates.length} inmuebles. Elige uno para continuar.` }); }
       else { setProp((p) => ({ ...applyLookup(p, p.id, res), rcOrigin: kind })); setMsg(kind === 'estimated' ? { kind: 'info', text: 'Datos oficiales de la parcela ESTIMADA. Comprueba que dirección y características coinciden con el anuncio y confirma la referencia con un documento.' } : { kind: 'ok', text: 'Datos obtenidos del Catastro. Revisa la fuente y la fecha de cada dato.' }); }
@@ -254,7 +301,7 @@ function App() {
     if (open) chrome.tabs.create({ url: chrome.runtime.getURL(`report.html?id=${p.id}`) });
   }
   const load = (p: PropertyRecord) => { setProp(p); setD({ price: p.declared.price.value?.toString() ?? '', area: p.declared.areaM2.value?.toString() ?? '', rooms: p.declared.rooms.value?.toString() ?? '', notes: p.declared.notes.value ?? '' }); setRcInput(p.rc.value ?? ''); setOrigin(p.rc.value && p.rcOrigin ? { rc: p.rc.value, kind: p.rcOrigin } : null); setEstimates(null); setTab('analyze'); setMsg(null); };
-  const reset = () => { setProp(newProperty(crypto.randomUUID())); setRcInput(''); setUrlInput(''); setD({ price: '', area: '', rooms: '', notes: '' }); setCandidates([]); setEstimates(null); setOrigin(null); setDetected(null); setPendingListing(null); lastAuto.current = null; setMsg(null); };
+  const reset = () => { setProp(newProperty(crypto.randomUUID())); setRcInput(''); setUrlInput(''); setD({ price: '', area: '', rooms: '', notes: '' }); setCandidates([]); setEstimates(null); setOrigin(null); setDetected(null); setPendingListing(null); setNotice(null); lastAuto.current = null; lastTitle.current = null; setMsg(null); };
 
   const disc = findDiscrepancies(withDecl());
   const hasData = prop.rc.status === 'official';
@@ -270,6 +317,7 @@ function App() {
         <div style={{ display: tab === 'map' ? 'block' : 'none' }}><MapView access={access} onNeedAccess={allow} onPick={fromMap} focus={focus} /></div>
 
         {tab === 'analyze' && <>
+          {notice && <p className="alert info">{notice} <button className="linkbtn" onClick={() => setNotice(null)}>Cerrar</button></p>}
           {pendingListing && <p className="alert info">Detecté otro anuncio. <button className="linkbtn" onClick={() => { reset(); void analyzeTab(false); }}>Analizarlo (sustituye el expediente actual)</button></p>}
           <section className="card"><h2>Lectura automática de anuncios</h2>
             <p className="muted">{settings.autoRead ? 'Activada: al abrir un anuncio de Idealista, Fotocasa, Habitaclia o Pisos.com se detecta solo su referencia catastral o su ubicación aproximada. Nunca sustituye un expediente en curso.' : 'Desactivada. Al activarla, Chrome te pedirá permiso una sola vez y el anuncio abierto se analizará solo, sin pulsar nada.'}</p>
