@@ -38,7 +38,7 @@ INMUEBLEXUS è un’estensione di Chrome (Manifest V3) che interroga il **Catast
 <a id="status"></a>
 ## 02 · Stato reale
 
-**Versione 0.2.0 (non pubblicata) · Fase 0 e primo taglio verticale (MVP tecnico).** Le etichette di stato sono letterali: è segnato come testato solo ciò che è stato davvero testato.
+**Versione 0.4.0 (non pubblicata) · Fase 0 e primo taglio verticale (MVP tecnico).** Le etichette di stato sono letterali: è segnato come testato solo ciò che è stato davvero testato.
 
 | Funzione | Stato |
 | --- | --- |
@@ -53,6 +53,9 @@ INMUEBLEXUS è un’estensione di Chrome (Manifest V3) che interroga il **Catast
 | Ricerca di riferimenti catastali nel testo | 🧪 Novità della 0.2.0 |
 | Pulsante per cercare nell’annuncio aperto (permesso `scripting`) | ⚠️ Non confermato |
 | Stimare il riferimento dalla posizione approssimativa dell’annuncio (Consulta_RCCOOR) | 🧪 Implementato, testato con risposte sintetiche · ⚠️ non testato con annunci e servizio reali |
+| Ricerca per indirizzo (Consulta_DNPLOC) | 🧪 Implementato, testato con risposte sintetiche · ⚠️ non testato con il servizio reale |
+| Lettura automatica dell’annuncio: riferimento o posizione approssimativa (facoltativa) | 🧪 Implementato, testato con risposte sintetiche · ⚠️ non testato con annunci reali |
+| Esportare e importare i fascicoli (copia JSON locale) | 🧪 |
 | Clic su una particella della mappa per ottenere il riferimento | ⚠️ Non confermato |
 | Particelle urbane, più immobili per particella, Canarie | ⚠️ Non confermato |
 | Condizioni d’uso dei portali e dei servizi di Catastro e IGN | ⚠️ Non confermato |
@@ -118,7 +121,7 @@ flowchart LR
 cd extension
 npm install
 npm run build     # type-check + build extension/dist
-npm test          # 46 unit tests
+npm test          # 58 unit tests
 ```
 
 1. Apri `chrome://extensions` → attiva la **Modalità sviluppatore** → **Carica estensione non pacchettizzata** → seleziona `extension/dist`.
@@ -154,7 +157,7 @@ Dal portale cerca solo, **su richiesta**, il riferimento catastale nel testo vis
 - Testato con **una** particella rustica reale; casi urbani, multi-immobile e Canarie in sospeso.
 - Il pulsante di ricerca nell’annuncio e il clic sulla particella sono **non confermati**.
 - Le condizioni d’uso dei portali e dei servizi di Catastro e IGN vanno ancora verificate prima della pubblicazione.
-- La versione 0.2.0 **non è pubblicata** sul Chrome Web Store.
+- La versione 0.4.0 **non è pubblicata** sul Chrome Web Store.
 
 ---
 

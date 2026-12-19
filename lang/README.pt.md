@@ -38,7 +38,7 @@ O INMUEBLEXUS é uma extensão do Chrome (Manifest V3) que consulta o **Catastro
 <a id="status"></a>
 ## 02 · Estado real
 
-**Versão 0.2.0 (não publicada) · Fase 0 e primeiro corte vertical (MVP técnico).** Os estados são literais: só se marca como testado o que foi realmente testado.
+**Versão 0.4.0 (não publicada) · Fase 0 e primeiro corte vertical (MVP técnico).** Os estados são literais: só se marca como testado o que foi realmente testado.
 
 | Funcionalidade | Estado |
 | --- | --- |
@@ -53,6 +53,9 @@ O INMUEBLEXUS é uma extensão do Chrome (Manifest V3) que consulta o **Catastro
 | Pesquisa de referências cadastrais em texto | 🧪 Novo na 0.2.0 |
 | Botão para pesquisar no anúncio aberto (permissão `scripting`) | ⚠️ Por confirmar |
 | Estimar a referência pela localização aproximada do anúncio (Consulta_RCCOOR) | 🧪 Implementado, testado com respostas sintéticas · ⚠️ não testado com anúncios e serviço reais |
+| Pesquisa por morada (Consulta_DNPLOC) | 🧪 Implementado, testado com respostas sintéticas · ⚠️ não testado com o serviço real |
+| Leitura automática do anúncio: referência ou localização aproximada (opcional) | 🧪 Implementado, testado com respostas sintéticas · ⚠️ não testado com anúncios reais |
+| Exportar e importar dossiês (cópia JSON local) | 🧪 |
 | Clique numa parcela do mapa para obter a referência | ⚠️ Por confirmar |
 | Parcelas urbanas, vários imóveis por parcela, Canárias | ⚠️ Por confirmar |
 | Condições de utilização dos portais e dos serviços do Catastro e do IGN | ⚠️ Por confirmar |
@@ -118,7 +121,7 @@ flowchart LR
 cd extension
 npm install
 npm run build     # type-check + build extension/dist
-npm test          # 46 unit tests
+npm test          # 58 unit tests
 ```
 
 1. Abra `chrome://extensions` → ative o **Modo de programador** → **Carregar sem compactação** → selecione `extension/dist`.
@@ -154,7 +157,7 @@ Do portal só procura, **a pedido**, a referência cadastral no texto visível. 
 - Testado com **uma** parcela rústica real; casos urbanos, multi-imóvel e Canárias pendentes.
 - O botão de pesquisa no anúncio e o clique na parcela estão **por confirmar**.
 - As condições de utilização dos portais e dos serviços do Catastro e do IGN ainda têm de ser revistas antes de publicar.
-- A versão 0.2.0 **não está publicada** na Chrome Web Store.
+- A versão 0.4.0 **não está publicada** na Chrome Web Store.
 
 ---
 

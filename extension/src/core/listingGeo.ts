@@ -77,3 +77,16 @@ export function scanCoordsInPage(): number[][] {
   } catch { /* ignore */ }
   return out;
 }
+
+/** Runs INSIDE the listing tab. Returns only the page title (capped), never the page text. */
+export function scanTitleInPage(): string { return (document.title ?? '').slice(0, 200); }
+
+/** "Casa rural en venta en San Miguel de Presqueiras s/n, Forcarei - idealista" -> "San Miguel de Presqueiras, Forcarei". Generic heuristic for Spanish portal titles; not confirmed per portal. */
+export function placeFromTitle(title: unknown): string | null {
+  if (typeof title !== 'string') return null;
+  let t = title.replace(/\s+[-|–—]\s+[^-|–—]{2,25}$/u, '').trim(); // " - idealista"
+  const i = t.toLowerCase().lastIndexOf(' en ');
+  if (i < 0) return null;
+  t = t.slice(i + 4).replace(/\b(s\/n|sin número)\b/gi, '').replace(/\s+,/g, ',').replace(/\s{2,}/g, ' ').replace(/^[,\s]+|[,\s]+$/g, '');
+  return t.length >= 3 && t.length <= 120 ? t : null;
+}

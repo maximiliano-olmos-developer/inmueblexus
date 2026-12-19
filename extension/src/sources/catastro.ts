@@ -12,6 +12,7 @@ export const CATASTRO_ORIGIN = 'https://ovc.catastro.meh.es';
 const BASE = `${CATASTRO_ORIGIN}/ovcservweb`;
 export const DNPRC_URL = `${BASE}/OVCSWLocalizacionRC/OVCCallejero.asmx/Consulta_DNPRC`;
 export const CPMRC_URL = `${BASE}/OVCSWLocalizacionRC/OVCCoordenadas.asmx/Consulta_CPMRC`;
+export const DNPLOC_URL = `${BASE}/OVCSWLocalizacionRC/OVCCallejero.asmx/Consulta_DNPLOC`;
 export const PROVINCES_URL = `${BASE}/ovcswlocalizacionrc/ovccallejerocodigos.asmx/ConsultaProvincia`;
 const TIMEOUT_MS = 20_000;
 const MAX_SNAPSHOT = 100_000;
@@ -82,6 +83,15 @@ export function parseCpmrc(xml: string): Coordinates | null {
   return lat !== null && lon !== null && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon } : null;
 }
 
+export interface AddressQuery { province: string; municipality: string; viaType: string; street: string; number: string }
+export interface AddressSearch { candidates: { rc: string; address: string | null }[]; queries: SourceQuery[]; snapshots: { sourceId: string; queriedAt: string; xml: string }[] }
+const clean = (v: string) => v.trim().replace(/\s+/g, ' ').toUpperCase();
+/** Parameter names follow the documented Consulta_DNPLOC; NOT verified against the live service (see scripts/check-catastro-direccion.sh). */
+export function dnplocUrl(q: AddressQuery): string {
+  const p = new URLSearchParams({ Provincia: clean(q.province), Municipio: clean(q.municipality), Sigla: clean(q.viaType) || 'CL', Calle: clean(q.street), Numero: q.number.trim(), Bloque: '', Escalera: '', Planta: '', Puerta: '' });
+  return `${DNPLOC_URL}?${p.toString()}`;
+}
+
 export interface CatastroLookup {
   kind: 'property' | 'parcel'; property: CatastroProperty | null; candidates: { rc: string; address: string | null }[];
   coordinates: Coordinates | null; queries: SourceQuery[]; snapshots: { sourceId: string; queriedAt: string; xml: string }[];
@@ -96,6 +106,22 @@ export class CatastroProvider implements GovernmentDataProvider<CatastroLookup> 
   async getLastUpdated(): Promise<string | null> { return null; } // the service does not expose a data date
   async search(): Promise<CatastroLookup[]> { throw new SourceError('not_implemented', undefined, 'Búsqueda por dirección pendiente'); }
   normalize(raw: unknown): CatastroLookup { throw new SourceError('not_implemented', undefined, `normalize(${typeof raw})`); }
+
+  /** Address search: returns candidate references (parcel or property level). The user picks one; it is then looked up as usual. */
+  async searchByAddress(q: AddressQuery): Promise<AddressSearch> {
+    if (!clean(q.province) || !clean(q.municipality) || !clean(q.street)) throw new SourceError('invalid_input');
+    const url = dnplocUrl(q); const at = this.now().toISOString(); const queries: SourceQuery[] = [];
+    let xml: string;
+    try { xml = await this.fetchXml(url); }
+    catch (e) { queries.push({ sourceId: 'catastro-callejero', url, at, ok: false, error: (e as SourceError).kind }); throw Object.assign(e as Error, { queries }); }
+    const snapshots = [{ sourceId: 'catastro-callejero', queriedAt: at, xml: xml.slice(0, MAX_SNAPSHOT) }];
+    const parsed = parseDnprc(xml);
+    if (parsed.kind === 'error') { queries.push({ sourceId: 'catastro-callejero', url, at, ok: false, error: parsed.message ?? 'service_error' }); throw Object.assign(new SourceError('service_error', undefined, parsed.message ?? undefined), { queries }); }
+    if (parsed.kind === 'empty') { queries.push({ sourceId: 'catastro-callejero', url, at, ok: false, error: 'not_found' }); throw Object.assign(new SourceError('not_found'), { queries }); }
+    queries.push({ sourceId: 'catastro-callejero', url, at, ok: true });
+    const candidates = parsed.kind === 'property' ? [{ rc: parsed.property.rc, address: parsed.property.address }] : parsed.candidates;
+    return { candidates: candidates.slice(0, 50), queries, snapshots };
+  }
 
   async checkAvailability() {
     const checkedAt = this.now().toISOString();

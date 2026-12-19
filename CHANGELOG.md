@@ -10,8 +10,19 @@
 - Prueba manual en Chrome (7/12/2026; capturas en `assets/screenshots/`): consulta real de una referencia rústica (Vilalba, Lugo) con datos oficiales, fuente y fecha; la pestaña Mapa carga la vista de España y la ortofoto con marcador. «Dirección» salió como no disponible (la fuente no devolvió el dato). Sin confirmar: botón de buscar en el anuncio y clic en parcela.
 - Total: 41 pruebas unitarias (antes 30). `npm run build` y `scripts/check-manifest.mjs` pasan.
 
-## Sin publicar (8/12/2026)
+## 0.3.0 (sin publicar, 8/12/2026)
 - «Buscar o estimar la referencia en el anuncio abierto» (antes «Buscar la referencia…»): si el texto visible no trae referencia catastral, busca la ubicación aproximada del anuncio (metadatos, JSON-LD, enlaces de mapa y datos incrustados; `src/core/listingGeo.ts`) y pregunta al Catastro (`Consulta_RCCOOR`) qué parcela hay en ese punto y en otros cuatro a 25 m (`src/sources/catastroEstimate.ts`). «Usar la pestaña actual» lo lanza solo.
 - Honestidad: el resultado se muestra como **estimación**, nunca se rellena la referencia sola; al consultarla queda `rcOrigin = 'estimated'` y el panel y el informe añaden el aviso «La referencia catastral es una estimación». La extensión no descarga anuncios por su cuenta: hay que tenerlos abiertos en la pestaña activa.
 - Nueva fuente `catastro-rccoor` en el registro. Política de privacidad y ficha actualizadas (se envían coordenadas al Catastro).
 - 46 pruebas unitarias (antes 41), con respuestas sintéticas; la lectura de ubicación se probó además contra un DOM simulado. SIN probar con anuncios reales ni con el servicio real; la heurística de ubicación es genérica y no está confirmada para ningún portal.
+- Arreglo: «No tengo acceso a esta pestaña». El panel lateral no recibe `activeTab` si no se pulsa el icono en esa pestaña. Ahora el botón pide, con un solo aviso y solo al pulsarlo, permisos **opcionales** de host para los portales (`*.idealista.com/.pt/.it`, `*.fotocasa.es`, `*.habitaclia.com`, `*.pisos.com`) y el Catastro, y los mensajes distinguen «no puedo leer la pestaña» de «la pestaña no es un anuncio». No hay `host_permissions` obligatorios. `scripts/check-manifest.mjs` actualizado.
+- Búsqueda por dirección (`Consulta_DNPLOC`, `CatastroProvider.searchByAddress`): provincia, municipio, tipo de vía, calle y número -> candidatos -> consulta normal. Parámetros según la documentación, SIN verificar contra el servicio real (usa `scripts/check-catastro-direccion.sh`).
+- Exportar/importar expedientes (archivo JSON local, validado al importar: tamaño máximo, formato, entradas no válidas descartadas).
+- 52 pruebas unitarias (antes 46), todas con respuestas sintéticas.
+
+## 0.4.0 (sin publicar, 8/12/2026)
+- Lectura automática de anuncios (opcional, desactivada por defecto; se activa con un botón que pide los permisos una sola vez): al abrir un anuncio compatible se detecta solo la referencia catastral (texto visible) o, si no la publica, su ubicación aproximada (coordenadas de la página -> parcelas en ese punto y a 25 m -> se consulta la más cercana y se marca como estimación). Si no hay coordenadas, usa el nombre del lugar del título (`placeFromTitle`) y lo sitúa con el geocodificador CartoCiudad del IGN (`src/sources/geocoder.ts`) solo para orientarte en el mapa, nunca para estimar la parcela. Nunca sustituye un expediente en curso: avisa y espera un clic.
+- Tarjeta «Detectado en el anuncio» (referencia y ubicación aproximada con su estado) y botón «Ver en el mapa» que centra el mapa en esa ubicación (el mapa solo se carga al pulsarlo).
+- Arreglo de diseño: el panel estrecho ya no desborda por la derecha (textos y botones largos se ajustan).
+- Nuevo permiso opcional `https://www.cartociudad.es/*` y fuente `cartociudad` en el registro; `check-manifest.mjs`, política de privacidad y ficha actualizados.
+- 58 pruebas unitarias (antes 52). Todo con respuestas sintéticas; SIN probar con anuncios reales ni con los servicios reales (el formato de CartoCiudad y las páginas de los portales están sin confirmar).

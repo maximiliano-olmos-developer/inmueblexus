@@ -2,14 +2,42 @@
   "manifest_version": 3,
   "name": "INMUEBLEXUS",
   "short_name": "INMUEBLEXUS",
-  "version": "0.2.0",
+  "version": "0.4.0",
   "description": "Investiga un inmueble con datos oficiales del Catastro y genera un expediente con fuentes, fechas y limitaciones.",
   "minimum_chrome_version": "116",
-  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
-  "action": { "default_title": "INMUEBLEXUS" },
-  "side_panel": { "default_path": "sidepanel.html" },
-  "background": { "service_worker": "background.js", "type": "module" },
-  "permissions": ["sidePanel", "storage", "activeTab", "scripting"],
-  "optional_host_permissions": ["https://ovc.catastro.meh.es/*"],
-  "content_security_policy": { "extension_pages": "script-src 'self'; object-src 'self'" }
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "INMUEBLEXUS"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "permissions": [
+    "sidePanel",
+    "storage",
+    "activeTab",
+    "scripting"
+  ],
+  "optional_host_permissions": [
+    "https://ovc.catastro.meh.es/*",
+    "https://*.idealista.com/*",
+    "https://*.idealista.pt/*",
+    "https://*.idealista.it/*",
+    "https://*.fotocasa.es/*",
+    "https://*.habitaclia.com/*",
+    "https://*.pisos.com/*",
+    "https://www.cartociudad.es/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
 }

@@ -38,7 +38,7 @@ INMUEBLEXUS is a Chrome extension (Manifest V3) that looks up a Spanish property
 <a id="status"></a>
 ## 02 · Honest status
 
-**Version 0.2.0 (unpublished) · Phase 0 and first vertical slice (technical MVP).** Status labels are literal: only what was actually tested is marked as tested.
+**Version 0.4.0 (unpublished) · Phase 0 and first vertical slice (technical MVP).** Status labels are literal: only what was actually tested is marked as tested.
 
 | Feature | Status |
 | --- | --- |
@@ -53,6 +53,9 @@ INMUEBLEXUS is a Chrome extension (Manifest V3) that looks up a Spanish property
 | Cadastral-reference finder in text | 🧪 New in 0.2.0 |
 | Button to search the open listing (`scripting` permission) | ⚠️ Unconfirmed |
 | Estimate the reference from the listing's approximate location (Consulta_RCCOOR) | 🧪 Implemented, tested with synthetic responses · ⚠️ untested with real listings and service |
+| Search by address (Consulta_DNPLOC) | 🧪 Implemented, tested with synthetic responses · ⚠️ untested with the real service |
+| Automatic listing reading: reference or approximate location (optional) | 🧪 Implemented, tested with synthetic responses · ⚠️ untested with real listings |
+| Export and import case files (local JSON backup) | 🧪 |
 | Click a parcel on the map to get its reference | ⚠️ Unconfirmed |
 | Urban parcels, several properties per parcel, Canary Islands | ⚠️ Unconfirmed |
 | Terms of use of listing portals and of the Catastro and IGN services | ⚠️ Unconfirmed |
@@ -118,7 +121,7 @@ flowchart LR
 cd extension
 npm install
 npm run build     # type-check + build extension/dist
-npm test          # 46 unit tests
+npm test          # 58 unit tests
 ```
 
 1. Open `chrome://extensions` → enable **Developer mode** → **Load unpacked** → select `extension/dist`.
@@ -154,7 +157,7 @@ From the portal it only searches, **on demand**, for the cadastral reference in 
 - Tested with **one** real rural parcel; urban, multi-property and Canary Islands cases pending.
 - The listing-search button and click-on-parcel are **unconfirmed**.
 - Terms of use of portals and of the Catastro and IGN services still to be reviewed before publishing.
-- Version 0.2.0 is **not published** on the Chrome Web Store.
+- Version 0.4.0 is **not published** on the Chrome Web Store.
 
 ---
 

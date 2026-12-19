@@ -33,6 +33,12 @@ export const SOURCES: SourceRecord[] = [
     limitations: ['Devuelve la parcela que contiene el punto. Si el punto del anuncio es aproximado, la parcela es una estimación y puede ser una vecina.'], implementation: 'implemented', verification: 'documented',
   },
   {
+    id: 'cartociudad', name: 'CartoCiudad: geocodificador (nombre de lugar -> ubicación aproximada)', organization: 'Instituto Geográfico Nacional / CNIG',
+    docsUrl: 'https://www.cartociudad.es/', type: 'API REST (JSON)', endpoint: 'https://www.cartociudad.es/geocoder/api/geocoder/candidates', format: 'JSON', auth: 'none',
+    license: null, coverage: 'España', updateFrequency: null,
+    limitations: ['Un nombre de localidad da un punto orientativo, no la parcela del anuncio.', 'Formato de respuesta sin verificar contra el servicio real.'], implementation: 'implemented', verification: 'unverified',
+  },
+  {
     id: 'catastro-inspire', name: 'Catastro: servicios INSPIRE (parcelas, edificios, direcciones)', organization: 'Dirección General del Catastro',
     docsUrl: 'https://ovc.catastro.meh.es/INSPIRE/', type: 'WFS INSPIRE', endpoint: null, format: null, auth: 'none',
     license: null, coverage: 'España salvo País Vasco y Navarra', updateFrequency: null,
