@@ -1,6 +1,8 @@
 import { declared, notQueried, type Field } from './evidence';
 import type { PortalId } from './portals';
 import type { ListingSignal } from './listingSignals';
+import type { AuctionRecord } from './auction';
+import { sameName } from './boe';
 
 export interface SourceQuery { sourceId: string; url: string; at: string; ok: boolean; error?: string }
 export interface ChecklistItem { id: string; label: string; done: boolean }
@@ -10,7 +12,7 @@ export interface PropertyRecord {
   id: string; createdAt: string; updatedAt: string;
   listing: { portal: PortalId | null; url: string | null };
   /** How the reference reached the record. 'estimated' = guessed from the listing's approximate location, never from a document. */
-  rcOrigin?: 'user' | 'listing_text' | 'map' | 'address' | 'estimated';
+  rcOrigin?: 'user' | 'listing_text' | 'map' | 'address' | 'estimated' | 'boe';
   rc: Field<string>; classification: Field<'urbano' | 'rustico'>;
   address: Field<string>; municipality: Field<string>; province: Field<string>; postalCode: Field<string>;
   use: Field<string>; builtAreaM2: Field<number>; year: Field<number>; coordinates: Field<Coordinates>;
@@ -20,6 +22,8 @@ export interface PropertyRecord {
   checklist: ChecklistItem[];
   /** Indicios leídos del texto del anuncio (declarados por el anunciante, sin verificar). Opcional: expedientes antiguos no lo tienen. */
   signals?: ListingSignal[];
+  /** Present when the record comes from a BOE auction (subastas.boe.es). Every datum keeps the BOE evidence. */
+  auction?: AuctionRecord;
 }
 
 export const DEFAULT_CHECKLIST: Omit<ChecklistItem, 'done'>[] = [
@@ -51,6 +55,8 @@ export function withDeclared(p: PropertyRecord, d: DeclaredInput, now = new Date
   } };
 }
 
+const norm2 = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
 export interface Discrepancy { id: string; title: string; detail: string; severity: 'warning' | 'info' }
 /** Compares what the listing says with what the official source says. Differences are INDICATIONS pending confirmation, never conclusions. */
 export function findDiscrepancies(p: PropertyRecord, tolerance = 0.1): Discrepancy[] {
@@ -66,6 +72,17 @@ export function findDiscrepancies(p: PropertyRecord, tolerance = 0.1): Discrepan
   if (p.rcOrigin === 'estimated') {
     out.push({ id: 'rc-estimated', severity: 'warning', title: 'La referencia catastral es una estimación',
       detail: 'Se obtuvo a partir de la ubicación aproximada del anuncio, no de un documento. Los portales suelen mostrar una ubicación aproximada y el punto puede caer en una parcela vecina. Confirma la referencia con el recibo del IBI, la escritura o la nota simple antes de fiarte de estos datos.' });
+  }
+  const a = p.auction;
+  if (a) {
+    const loc = a.locality.value; const mun = p.municipality.value;
+    if (loc && mun && !sameName(loc, mun) && !sameName(mun, loc) && !norm2(mun).includes(norm2(loc)) && !norm2(loc).includes(norm2(mun))) {
+      out.push({ id: 'boe-municipio', severity: 'warning', title: 'El municipio de la subasta no coincide con el del Catastro',
+        detail: `El BOE indica ${loc} y el Catastro ${mun} para la referencia consultada. Comprueba que la referencia corresponde al bien subastado (en los lotes con varios bienes es fácil elegir otro).` });
+    }
+    if (a.rcCount > 1) out.push({ id: 'boe-varios', severity: 'info', title: 'El bien publica varias referencias catastrales', detail: `El BOE lista ${a.rcCount} referencias para este bien o lote. El panel consulta la que elijas: repite la consulta con cada una para ver el conjunto.` });
+    out.push({ id: 'boe-cargas', severity: 'info', title: 'Cargas y situación posesoria: texto del juzgado, no verificado',
+      detail: 'El BOE las publica como texto de la autoridad gestora. Léelas en el edicto y en la certificación registral del propio anuncio; esta extensión no las verifica ni las interpreta jurídicamente.' });
   }
   if (p.rc.status === 'official' && p.coordinates.status !== 'official') {
     out.push({ id: 'coords', severity: 'info', title: 'Sin coordenadas oficiales', detail: 'No se pudieron obtener las coordenadas del Catastro, así que no se muestra ubicación en el mapa.' });

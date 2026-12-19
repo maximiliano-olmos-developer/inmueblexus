@@ -22,7 +22,8 @@ Extensión + entrada manual + Catastro + expediente + informe PDF Basic y Profes
 | Búsqueda por dirección (Consulta_DNPLOC) | 2 | NOT IMPLEMENTED | |
 | Parcelas/edificios INSPIRE | 3 | NOT IMPLEMENTED | Fuente registrada, sin integrar. |
 | Mapa de parcelas (WMS Catastro + ortofoto IGN) y clic -> referencia | 3 | VERIFIED-PARTIAL | `MapView.tsx`, `geo.ts`; 4 pruebas de la parte pura. En Chrome real (7/12/2026) carga la vista de España y la ortofoto con marcador; el clic en parcela -> referencia está sin confirmar. |
-| IGN, SIGPAC, INE, BOE, MITECO, AEMET | 2 | NOT IMPLEMENTED | Registradas como pendientes de investigar. |
+| Subastas del BOE (`boeSubastas.ts`) | 2 | IMPLEMENTADO / PROBADO con fixtures | 12 pruebas con páginas sintéticas. NO verificado con el portal real; condiciones de reutilización sin confirmar para `subastas.boe.es`. |
+| IGN, SIGPAC, INE, MITECO, AEMET | 2 | NOT IMPLEMENTED | Registradas como pendientes de investigar. |
 | Urbanismo, normativa, Canarias (Ley 4/2017) | 3 | NOT IMPLEMENTED | Requiere revisión jurídica. |
 | Cargas, deudas, nota simple | 3 | NOT IMPLEMENTED | Solo checklist. |
 | Reformas, inversión, oportunidades | 6 | NOT IMPLEMENTED | |

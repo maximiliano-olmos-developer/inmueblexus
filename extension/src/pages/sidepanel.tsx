@@ -23,15 +23,20 @@ import { backupJson, deleteProperty, importProperties, listProperties, MAX_BACKU
 import { SOURCE_ERROR_ES, SourceError } from '../sources/errors';
 import { applyLookup, CATASTRO_ORIGIN, CatastroProvider } from '../sources/catastro';
 import { SOURCES } from '../sources/registry';
+import { auctionRecord, BoeSubastasProvider, type AuctionLoad } from '../sources/boeSubastas';
+import { detectBoe, extractPageInPage, splitStreet, type PageRead } from '../core/boe';
+import { eur } from '../components/Fields';
+import { SourceError as SrcErr } from '../sources/errors';
 import { decideSwitch, findSavedFor, hasWork, isFreshStamp, scanStamp, type PageStamp } from '../core/listingSwitch';
 
+const boeProvider = new BoeSubastasProvider();
 const provider = new CatastroProvider();
 const origins = [`${CATASTRO_ORIGIN}/*`];
 // Optional: asked only when the user presses the listing button, so the panel can read the active tab's address without clicking the toolbar icon first.
-const portalOrigins = ['https://*.idealista.com/*', 'https://*.idealista.pt/*', 'https://*.idealista.it/*', 'https://*.fotocasa.es/*', 'https://*.habitaclia.com/*', 'https://*.pisos.com/*'];
+const portalOrigins = ['https://*.idealista.com/*', 'https://*.idealista.pt/*', 'https://*.idealista.it/*', 'https://*.fotocasa.es/*', 'https://*.habitaclia.com/*', 'https://*.pisos.com/*', 'https://subastas.boe.es/*', 'https://www.boe.es/*'];
 interface Detected { url: string; portal: PortalId; refs: string[]; estimated: string | null; point: Coordinates | null; pointSource: 'page' | 'place' | null; place: string | null }
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const TAB_HELP = 'No puedo leer la pestaña activa. Abre un anuncio de Idealista, Fotocasa, Habitaclia o Pisos.com en la pestaña activa de esta ventana y vuelve a pulsar.';
+const TAB_HELP = 'No puedo leer la pestaña activa. Abre un anuncio de Idealista, Fotocasa, Habitaclia, Pisos.com o una subasta del BOE en la pestaña activa de esta ventana y vuelve a pulsar.';
 const num = (v: string) => (v.trim() === '' ? null : Number(v.replace(',', '.')));
 
 // Runs INSIDE the listing tab (serialised by chrome.scripting): it must not use anything from this module.
@@ -58,6 +63,8 @@ function App() {
   const [notice, setNotice] = useState<string | null>(null);
   const lastAuto = useRef<string | null>(null);
   const lastTitle = useRef<string | null>(null);
+  const [boe, setBoe] = useState<{ load: AuctionLoad; sel: number } | null>(null);
+  const [addrOpen, setAddrOpen] = useState(false);
   const runId = useRef(0);
   const [addr, setAddr] = useState({ province: '', municipality: '', viaType: 'CL', street: '', number: '' });
   const [estimates, setEstimates] = useState<ParcelEstimate[] | null>(null);
@@ -74,7 +81,7 @@ function App() {
 
   function setListing(raw: string) {
     const l = detectPortal(raw);
-    if (!l) return setMsg({ kind: 'error', text: 'No reconozco ese enlace. Admitimos Idealista, Fotocasa, Habitaclia y Pisos.com (https). Puedes seguir sin enlace.' });
+    if (!l) return setMsg({ kind: 'error', text: 'No reconozco ese enlace. Admitimos Idealista, Fotocasa, Habitaclia, Pisos.com y subastas del BOE (https). Puedes seguir sin enlace.' });
     setProp((p) => ({ ...p, listing: { portal: l.portal, url: l.listingUrl } }));
     setMsg({ kind: 'info', text: `Anuncio de ${PORTAL_NAME[l.portal]} anotado. Precio, superficie y habitaciones los introduces tú: INMUEBLEXUS solo lee el anuncio para buscar la referencia catastral si pulsas ese botón.` });
   }
@@ -102,7 +109,7 @@ function App() {
       const tab = tabOverride ?? (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
       if (!tab?.id || !tab.url) return auto ? undefined : setMsg({ kind: 'error', text: TAB_HELP });
       const l = detectPortal(tab.url);
-      if (!l) return auto ? undefined : setMsg({ kind: 'info', text: 'La pestaña activa no es un anuncio de Idealista, Fotocasa, Habitaclia o Pisos.com. Abre el anuncio y vuelve a pulsar.' });
+      if (!l) return auto ? undefined : setMsg({ kind: 'info', text: 'La pestaña activa no es un anuncio de Idealista, Fotocasa, Habitaclia, Pisos.com ni una subasta del BOE. Abre el anuncio y vuelve a pulsar.' });
       const decision = decideSwitch(propRef.current, dRef.current, l.listingUrl, auto);
       if (decision === 'ask') { setPendingListing(l.listingUrl); return; } // a dossier without a listing is never replaced by itself
       const changed = lastAuto.current !== null && lastAuto.current !== l.listingUrl;
@@ -120,6 +127,7 @@ function App() {
       lastAuto.current = l.listingUrl; setFound(null); setEstimates(null); setDetected(null);
       setMsg({ kind: 'info', text: 'Leyendo el anuncio…' });
       setUrlInput(tab.url); setProp((p) => ({ ...p, listing: { portal: l.portal, url: l.listingUrl } }));
+      if (l.portal === 'boe') return await analyzeBoe(tab, auto, my);
       const det: Detected = { url: l.listingUrl, portal: l.portal, refs: [], estimated: null, point: null, pointSource: null, place: null };
       const tabId = tab.id;
       // Single-page sites change the address before the content: wait until the page shows THIS listing, never read the previous one by mistake.
@@ -192,7 +200,60 @@ function App() {
   function startFresh() {
     const empty = { price: '', area: '', rooms: '', notes: '' };
     const np = newProperty(crypto.randomUUID()); propRef.current = np; dRef.current = empty;
-    setProp(np); setD(empty); setRcInput(''); setUrlInput(''); setCandidates([]); setEstimates(null); setOrigin(null); setDetected(null); setFound(null); setPendingListing(null);
+    setProp(np); setD(empty); setRcInput(''); setUrlInput(''); setCandidates([]); setEstimates(null); setOrigin(null); setDetected(null); setFound(null); setBoe(null); setAddrOpen(false); setPendingListing(null);
+  }
+  /** BOE: an auction page (subastas.boe.es) or an announcement text (boe.es). Never needs the listing to publish coordinates. */
+  async function analyzeBoe(tab: chrome.tabs.Tab, auto: boolean, my: number) {
+    const ref = detectBoe(tab.url ?? ''); const tabId = tab.id;
+    if (!ref || !tabId) return;
+    const det: Detected = { url: ref.url, portal: 'boe', refs: [], estimated: null, point: null, pointSource: null, place: null };
+    setBoe(null);
+    const tabRead = async (): Promise<PageRead | null> => { const [r] = await chrome.scripting.executeScript({ target: { tabId }, func: extractPageInPage }); return (r?.result as PageRead | undefined) ?? null; };
+    if (ref.kind === 'anuncio') {
+      const [r1] = await chrome.scripting.executeScript({ target: { tabId }, func: scanPage, args: [RC_SOURCE, RC_FLAGS] });
+      const refs = refsFromMatches(Array.isArray(r1?.result) ? r1.result : [], 20);
+      det.refs = refs; setDetected(det);
+      if (refs.length === 1) { setRcInput(refs[0]); setOrigin({ rc: refs[0], kind: 'boe' }); setMsg({ kind: 'info', text: 'El anuncio del BOE publica una referencia catastral. Consultando el Catastro…' }); await lookup(refs[0], 'boe', my); return; }
+      if (refs.length > 1) { setFound(refs); return setMsg({ kind: 'info', text: `El anuncio del BOE menciona ${refs.length} referencias catastrales (una por bien o lote). Elige la que quieras consultar.` }); }
+      return setMsg({ kind: 'info', text: 'Este anuncio del BOE no incluye ninguna referencia catastral en su texto. Si es una subasta, abre su ficha en subastas.boe.es (pestaña Bienes).' });
+    }
+    let load: AuctionLoad | null = null; let why = '';
+    try { load = await boeProvider.loadAuction(ref); }
+    catch (e) { const q = (e as { queries?: PropertyRecord['queries'] }).queries; if (q) setProp((p) => ({ ...p, queries: [...p.queries, ...q] })); why = e instanceof SrcErr ? SOURCE_ERROR_ES[e.kind] : ''; }
+    if (!load) {
+      try { const read = await tabRead(); if (read) { const l2 = boeProvider.fromTab(ref, read); if (l2.lots.length) load = l2; } } catch { /* handled below */ }
+    }
+    if (my !== runId.current) return;
+    if (!load) { setDetected(det); return setMsg({ kind: 'error', text: `No pude leer los bienes de la subasta${why ? ` (${why})` : ''}. Abre la pestaña «Bienes» de la ficha en subastas.boe.es y vuelve a pulsar; si sigue sin funcionar, la página del BOE ha cambiado y hay que ajustar la lectura.` }); }
+    setProp((p) => ({ ...p, queries: [...p.queries, ...load!.queries] }));
+    const wanted = ref.lot ? load.lots.findIndex((x) => x.lotNumber === ref.lot) : -1;
+    const first = wanted >= 0 ? wanted : Math.max(0, load.lots.findIndex((x) => x.isProperty));
+    setBoe({ load, sel: first });
+    if (my !== runId.current) return;
+    await selectLot(load, first, det, auto, my);
+  }
+  /** Applies one lot: sets the auction data and, when the edict gives a cadastral reference, looks it up; otherwise prefills the address search. */
+  async function selectLot(load: AuctionLoad, idx: number, det0?: Detected, auto = false, my?: number) {
+    const lot = load.lots[idx]; if (!lot) return;
+    const det: Detected = det0 ?? { url: load.ref.url, portal: 'boe', refs: [], estimated: null, point: null, pointSource: null, place: null };
+    det.refs = lot.rcs; setDetected({ ...det }); setBoe({ load, sel: idx }); setFound(null); setEstimates(null); setCandidates([]);
+    setProp((p) => ({ ...p, listing: { portal: 'boe', url: load.ref.url }, auction: auctionRecord(load, idx) }));
+    const notes = load.notes.length ? ` ${load.notes.join(' ')}` : '';
+    if (!lot.isProperty) return setMsg({ kind: 'info', text: `El bien elegido no es un inmueble (${lot.assetType ?? 'otro tipo de bien'}): no hay referencia catastral que consultar.${notes}` });
+    if (lot.rcs.length === 1) {
+      setRcInput(lot.rcs[0]); setOrigin({ rc: lot.rcs[0], kind: 'boe' });
+      setMsg({ kind: 'info', text: `La subasta publica la referencia catastral del bien. Consultando el Catastro…${notes}` });
+      return lookup(lot.rcs[0], 'boe', my);
+    }
+    if (lot.rcs.length > 1) { setFound(lot.rcs); return setMsg({ kind: 'info', text: `Este bien publica ${lot.rcs.length} referencias catastrales. Elige la que quieras consultar.${notes}` }); }
+    const sp = splitStreet(lot.address);
+    if (sp && lot.province && lot.locality) {
+      const q = { province: lot.province, municipality: lot.locality, viaType: sp.viaType, street: sp.street, number: sp.number };
+      setAddr(q); setAddrOpen(true);
+      setMsg({ kind: 'info', text: `El edicto no publica la referencia catastral. Busco por la dirección del BOE (${lot.address}) en el Catastro…${notes}` });
+      return searchAddress(q);
+    }
+    if (!auto) setMsg({ kind: 'info', text: `El edicto no publica la referencia catastral ni una dirección que pueda buscarse.${lot.description ? ' Lee la descripción del bien en la tarjeta de la subasta.' : ''}${notes}` });
   }
   const autoFind = () => analyzeTab(false);
   const analyzeRef = useRef(analyzeTab); analyzeRef.current = analyzeTab;
@@ -247,12 +308,12 @@ function App() {
     if (ok) setAccess(true); else if (!withPortals) setAccess(false);
     return ok;
   }
-  async function searchAddress() {
+  async function searchAddress(q: typeof addr = addr) {
     setMsg(null); setCandidates([]); setEstimates(null); setFound(null);
     if (!(await ensureAccess(false))) return setMsg({ kind: 'error', text: 'Sin este permiso no se puede consultar el Catastro.' });
     setBusy(true);
     try {
-      const r = await provider.searchByAddress(addr);
+      const r = await provider.searchByAddress(q);
       setProp((p) => ({ ...p, queries: [...p.queries, ...r.queries], snapshots: [...p.snapshots, ...r.snapshots] }));
       setCandidates(r.candidates);
       setMsg({ kind: 'info', text: `${r.candidates.length} resultado(s) para esa dirección. Elige el inmueble; después se consultan sus datos completos.` });
@@ -292,7 +353,7 @@ function App() {
       if (guard !== undefined && guard !== runId.current) return; // the user already moved to another listing: do not write this answer into the new dossier
       const kind = kindOverride ?? (origin && r.rc.startsWith(origin.rc.slice(0, 14)) ? origin.kind : 'user');
       if (res.kind === 'parcel') { setCandidates(res.candidates); setProp((p) => ({ ...applyLookup(p, p.id, res), rcOrigin: kind })); setMsg({ kind: 'info', text: `La parcela tiene ${res.candidates.length} inmuebles. Elige uno para continuar.` }); }
-      else { setProp((p) => ({ ...applyLookup(p, p.id, res), rcOrigin: kind })); setMsg(kind === 'estimated' ? { kind: 'info', text: 'Datos oficiales de la parcela ESTIMADA. Comprueba que dirección y características coinciden con el anuncio y confirma la referencia con un documento.' } : { kind: 'ok', text: 'Datos obtenidos del Catastro. Revisa la fuente y la fecha de cada dato.' }); }
+      else { setProp((p) => ({ ...applyLookup(p, p.id, res), rcOrigin: kind })); setMsg(kind === 'boe' ? { kind: 'ok', text: 'Datos oficiales del Catastro para la referencia que publica el BOE. Compara la dirección con la del edicto antes de fiarte.' } : kind === 'estimated' ? { kind: 'info', text: 'Datos oficiales de la parcela ESTIMADA. Comprueba que dirección y características coinciden con el anuncio y confirma la referencia con un documento.' } : { kind: 'ok', text: 'Datos obtenidos del Catastro. Revisa la fuente y la fecha de cada dato.' }); }
     } catch (e) {
       const q = (e as { queries?: PropertyRecord['queries'] }).queries; if (q) setProp((p) => ({ ...p, queries: [...p.queries, ...q] }));
       const se = e instanceof SourceError ? e : null;
@@ -307,8 +368,8 @@ function App() {
     await refresh(); setMsg({ kind: 'ok', text: 'Expediente guardado en este dispositivo.' });
     if (open) chrome.tabs.create({ url: chrome.runtime.getURL(`report.html?id=${p.id}`) });
   }
-  const load = (p: PropertyRecord) => { setProp(p); setD({ price: p.declared.price.value?.toString() ?? '', area: p.declared.areaM2.value?.toString() ?? '', rooms: p.declared.rooms.value?.toString() ?? '', notes: p.declared.notes.value ?? '' }); setRcInput(p.rc.value ?? ''); setOrigin(p.rc.value && p.rcOrigin ? { rc: p.rc.value, kind: p.rcOrigin } : null); setEstimates(null); setTab('analyze'); setMsg(null); };
-  const reset = () => { setProp(newProperty(crypto.randomUUID())); setRcInput(''); setUrlInput(''); setD({ price: '', area: '', rooms: '', notes: '' }); setCandidates([]); setEstimates(null); setOrigin(null); setDetected(null); setPendingListing(null); setNotice(null); lastAuto.current = null; lastTitle.current = null; setMsg(null); };
+  const load = (p: PropertyRecord) => { setProp(p); setD({ price: p.declared.price.value?.toString() ?? '', area: p.declared.areaM2.value?.toString() ?? '', rooms: p.declared.rooms.value?.toString() ?? '', notes: p.declared.notes.value ?? '' }); setRcInput(p.rc.value ?? ''); setOrigin(p.rc.value && p.rcOrigin ? { rc: p.rc.value, kind: p.rcOrigin } : null); setEstimates(null); setBoe(null); setTab('analyze'); setMsg(null); };
+  const reset = () => { setProp(newProperty(crypto.randomUUID())); setRcInput(''); setUrlInput(''); setD({ price: '', area: '', rooms: '', notes: '' }); setCandidates([]); setEstimates(null); setOrigin(null); setDetected(null); setBoe(null); setAddrOpen(false); setPendingListing(null); setNotice(null); lastAuto.current = null; lastTitle.current = null; setMsg(null); };
 
   const disc = findDiscrepancies(withDecl());
   const hasData = prop.rc.status === 'official';
@@ -337,6 +398,20 @@ function App() {
               <div className="frow"><dt>Ubicación aproximada</dt><dd>{detected.point ? <><span className="val">{detected.point.lat.toFixed(5)}, {detected.point.lon.toFixed(5)}</span><StatusBadge status="estimate" /><span className="evid">{detected.pointSource === 'page' ? 'Leída de la página del anuncio' : `Por el nombre del lugar${detected.place ? `: ${detected.place}` : ''} (orientativa)`}</span><button className="linkbtn" onClick={() => { setFocus({ ...detected.point!, z: detected.pointSource === 'page' ? 17 : 14, nonce: Date.now() }); setTab('map'); }}>Ver en el mapa</button></> : <span className="empty">No encontrada</span>}</dd></div>
             </dl>
           </section>}
+          {prop.auction && <section className="card"><h2>Subasta del BOE</h2>
+            <dl>
+              <FieldRow label="Estado" field={prop.auction.status} /><FieldRow label="Tipo de subasta" field={prop.auction.type} /><FieldRow label="Fecha de conclusión" field={prop.auction.end} />
+              <FieldRow label="Valor de la subasta" field={prop.auction.valor} format={eur} /><FieldRow label="Tasación" field={prop.auction.tasacion} format={eur} /><FieldRow label="Depósito" field={prop.auction.deposit} format={eur} />
+              <FieldRow label="Cantidad reclamada" field={prop.auction.claimed} format={eur} /><FieldRow label="Puja mínima" field={prop.auction.minBid} />
+              <FieldRow label="Dirección según el BOE" field={prop.auction.address} /><FieldRow label="Cargas (texto del juzgado)" field={prop.auction.cargas} /><FieldRow label="Situación posesoria" field={prop.auction.possession} />
+              <FieldRow label="Finca registral / IDUFIR" field={prop.auction.finca} />
+            </dl>
+            {prop.auction.description.value && <details className="paste"><summary>Descripción del bien</summary><p className="muted">{prop.auction.description.value}</p></details>}
+            {boe && boe.load.lots.length > 1 && <><p className="muted">Esta subasta tiene {boe.load.lots.length} bienes o lotes. Elige cuál investigar:</p>
+              <ul className="cands">{boe.load.lots.map((l, i) => <li key={i}><button className="linkbtn" disabled={busy || i === boe.sel} onClick={() => void selectLot(boe.load, i)}>{l.lotNumber ? `Lote ${l.lotNumber} · ` : ''}{l.heading ?? `Bien ${i + 1}`}</button> {l.address ?? ''} {l.rcs.length ? <span className="muted">({l.rcs.length} ref. catastral{l.rcs.length > 1 ? 'es' : ''})</span> : <span className="muted">(sin ref. catastral)</span>}</li>)}</ul></>}
+            <p><a href={prop.auction.url} target="_blank" rel="noopener noreferrer">Abrir la subasta en el portal del BOE</a></p>
+            <p className="muted">Basado en datos de la <a href="https://www.boe.es" target="_blank" rel="noopener noreferrer">Agencia Estatal Boletín Oficial del Estado</a>. Transcripción automática, no oficial.</p>
+          </section>}
           <section className="card"><h2>1. Identificación</h2>
             {access === false && <div><p className="muted">Para consultar el Catastro, la extensión necesita permiso para conectarse a ovc.catastro.meh.es. Solo se envía la referencia catastral.</p><button className="btn" onClick={allow}>Permitir acceso al Catastro</button></div>}
             <label htmlFor="rc">Referencia catastral (14 o 20 caracteres)</label>
@@ -344,7 +419,7 @@ function App() {
               <button className="btn" disabled={busy || !access || !rcInput.trim()} onClick={() => lookup(rcInput)}>{busy ? 'Consultando…' : 'Consultar Catastro'}</button></div>
             <button className="btn ghost" disabled={pageBusy} onClick={autoFind}>{pageBusy ? 'Buscando…' : 'Buscar o estimar la referencia en el anuncio abierto'}</button>
             <p className="muted">Solo al pulsar: busca una referencia catastral en el texto visible de la pestaña actual (Idealista, Fotocasa, Habitaclia o Pisos.com). Si el anuncio no la publica, busca su ubicación aproximada (metadatos y enlaces de mapa) y pregunta al Catastro qué parcelas hay en ese punto y a 25 m alrededor. Si no hay ubicación, usa el nombre del lugar del título del anuncio para orientarte en el mapa (CartoCiudad, IGN). A los servicios oficiales solo se envían coordenadas o ese nombre de lugar; el texto y el enlace del anuncio no se guardan ni se envían. Antes de pulsar, abre el anuncio y haz clic en el icono de INMUEBLEXUS de la barra de Chrome.</p>
-            {found && found.length > 0 && <ul className="cands">{found.map((rc) => <li key={rc}><button className="linkbtn" onClick={() => { setRcInput(rc); setOrigin({ rc, kind: 'listing_text' }); }}>{rc}</button></li>)}</ul>}
+            {found && found.length > 0 && <ul className="cands">{found.map((rc) => <li key={rc}><button className="linkbtn" onClick={() => { setRcInput(rc); setOrigin({ rc, kind: prop.listing.portal === 'boe' ? 'boe' : 'listing_text' }); }}>{rc}</button></li>)}</ul>}
             {estimates && estimates.length > 0 && <div className="alert warning"><strong>Referencia estimada (aproximación)</strong>
               <p>Parcelas que el Catastro sitúa en la ubicación del anuncio, que suele ser aproximada. Ninguna está confirmada como la del inmueble.</p>
               <ul className="cands">{estimates.map((e) => <li key={e.rc14}><button className="linkbtn" disabled={busy} onClick={() => chooseEstimate(e)}>{e.rc14}</button> {e.address ?? ''} <span className="muted">({e.atCenter ? 'en el punto del anuncio' : 'cerca del punto'})</span></li>)}</ul></div>}
@@ -353,7 +428,7 @@ function App() {
               <textarea rows={4} value={pasteText} onChange={(e) => { setPasteText(e.target.value); setFound(null); }} aria-label="Texto del anuncio" />
               <button className="btn ghost" disabled={!pasteText.trim()} onClick={searchInText}>Buscar referencia en el texto</button>
             </details>
-            <details className="paste"><summary>Buscar por dirección</summary>
+            <details className="paste" open={addrOpen} onToggle={(e) => setAddrOpen((e.currentTarget as HTMLDetailsElement).open)}><summary>Buscar por dirección</summary>
               <p className="muted">Escribe la dirección como figura en el Catastro (sin abreviar). Se envía solo al Catastro, al pulsar el botón.</p>
               <div className="grid2">
                 <label>Provincia<input value={addr.province} onChange={(e) => setAddr({ ...addr, province: e.target.value })} placeholder="LAS PALMAS" /></label>
@@ -362,7 +437,7 @@ function App() {
                 <label>Número<input value={addr.number} inputMode="numeric" onChange={(e) => setAddr({ ...addr, number: e.target.value })} /></label>
               </div>
               <label>Calle<input value={addr.street} onChange={(e) => setAddr({ ...addr, street: e.target.value })} placeholder="Nombre de la calle" /></label>
-              <button className="btn ghost" disabled={busy} onClick={searchAddress}>{busy ? 'Buscando…' : 'Buscar en el Catastro'}</button>
+              <button className="btn ghost" disabled={busy} onClick={() => searchAddress()}>{busy ? 'Buscando…' : 'Buscar en el Catastro'}</button>
             </details>
             {candidates.length > 0 && <ul className="cands">{candidates.map((c) => <li key={c.rc}><button className="linkbtn" onClick={() => { setRcInput(c.rc); setOrigin({ rc: c.rc, kind: 'address' }); lookup(c.rc); }}>{c.rc}</button> {c.address}</li>)}</ul>}
             <label htmlFor="url">Enlace del anuncio (opcional)</label>

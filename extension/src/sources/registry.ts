@@ -44,6 +44,13 @@ export const SOURCES: SourceRecord[] = [
     license: null, coverage: 'España salvo País Vasco y Navarra', updateFrequency: null,
     limitations: ['Pendiente de revisar la documentación vigente y las condiciones de uso antes de integrarlo.'], implementation: 'not_implemented', verification: 'unverified',
   },
+  {
+    id: 'boe-subastas', name: 'BOE: Portal de Subastas (valor, depósito, cargas y referencia catastral de cada bien)', organization: 'Agencia Estatal Boletín Oficial del Estado',
+    docsUrl: 'https://subastas.boe.es/', type: 'Páginas web públicas (HTML), sin API oficial', endpoint: 'https://subastas.boe.es/detalleSubasta.php?idSub=&ver=1|3', format: 'HTML', auth: 'none',
+    license: 'Condiciones generales de reutilización de la AEBOE (27/06/2024): permite uso comercial citando «Basado en datos de la Agencia Estatal Boletín Oficial del Estado». Que alcancen a subastas.boe.es sin confirmar.', coverage: 'Subastas judiciales, de la Agencia Tributaria y otras administraciones publicadas en el portal', updateFrequency: null,
+    limitations: ['No hay API oficial: se leen las pestañas públicas de cada subasta y el formato de la página puede cambiar.', 'Cargas, situación posesoria y descripción son texto de la autoridad gestora; no se verifican ni se interpretan.', 'Algunos edictos no publican la referencia catastral: entonces solo se puede buscar por dirección.', 'Pendiente de contrastar con el portal real (ver scripts/check-boe.sh).'],
+    implementation: 'implemented', verification: 'unverified',
+  },
   ...([
     ['cnig-ign', 'IGN / CNIG: cartografía, PNOA, LiDAR', 'Instituto Geográfico Nacional', 'https://centrodedescargas.cnig.es/'],
     ['sigpac', 'SIGPAC: parcelas y recintos agrícolas', 'Ministerio de Agricultura', 'https://sigpac.mapa.gob.es/'],

@@ -39,3 +39,11 @@
 - Due diligence con tres estados (`src/core/dueDiligence.ts`): VERIFICADO (el usuario indica que tiene el documento) / PENDIENTE DE VERIFICACIÓN / ALERTA (un indicio hace relevante el documento). Aparece en el panel y en el informe.
 - Botón «Solicitar la nota simple en la sede de Registradores» (enlace a `https://sede.registradores.org/site/home`, URL citada en resoluciones del BOE; no verificada con una consulta directa). La extensión no consulta titularidad, cargas ni deudas. Política de privacidad y ficha de tienda actualizadas.
 - Total: 119 pruebas unitarias. `npm run build` y `scripts/check-manifest.mjs` pasan. Sigue sin verificarse en Chrome real la búsqueda por dirección, el clic en parcela, parcelas urbanas y de Canarias, y el cambio automático de anuncio.
+
+## 0.7.0 (sin publicar, 19/12/2026)
+- **Subastas del BOE** incorporadas desde el paquete 0.5.0 (14/12), fusionadas a mano sobre `main` 0.6.0: `src/core/boe.ts`, `src/core/auction.ts`, `src/sources/boeSubastas.ts`, tarjeta «Subasta del BOE» en el panel y sección en el informe. Cargas y posesión se muestran como texto del juzgado, sin interpretar.
+- Permisos **opcionales** nuevos: `https://subastas.boe.es/*` y `https://www.boe.es/*`. Política de privacidad, permisos de la ficha, `check-manifest.mjs` y registro de fuentes (`boe-subastas`) actualizados. No se ha añadido a la descripción pública de la tienda hasta contrastarlo con el portal real.
+- Condiciones de reutilización de la AEBOE (aviso legal, 27/06/2024): permiten uso comercial con cita; el panel y el informe añaden «Basado en datos de la Agencia Estatal Boletín Oficial del Estado» y la fecha de consulta. **Sin confirmar** que esas condiciones alcancen a `subastas.boe.es` (dominio distinto) ni que el portal admita la lectura automatizada.
+- Fusión con el cambio automático de anuncio (`runId`): las respuestas del BOE que llegan tarde no se escriben en el expediente de otro anuncio.
+- `jsdom` como dependencia de desarrollo (lo necesita `boe.test.ts`).
+- 131 pruebas (antes 119; 12 nuevas del BOE), todas con páginas SINTÉTICAS. **SIN contrastar con el portal real** (`bash scripts/check-boe.sh`). Estado: IMPLEMENTADO / PROBADO con fixtures, no VERIFICADO.

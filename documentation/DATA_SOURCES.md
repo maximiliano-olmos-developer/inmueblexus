@@ -18,7 +18,13 @@
 ## Catastro INSPIRE (parcelas, edificios, direcciones)
 Registrado, **no integrado**. URL de documentación aportada: https://ovc.catastro.meh.es/INSPIRE/. Falta confirmar endpoints WFS vigentes, límites y licencia.
 
-## IGN/CNIG, SIGPAC, INE, BOE, MITECO, AEMET
+## BOE: Portal de Subastas (en uso desde 0.7.0, sin contrastar)
+- Sin API oficial: se leen las páginas públicas `https://subastas.boe.es/detalleSubasta.php?idSub=<ID>&ver=1` (información general) y `&ver=3` (bienes; `&idLote=<N>` por lote), desde el navegador del usuario y bajo su pulsación (o lectura automática si la activa).
+- Formato supuesto (descripciones públicas, no captura propia): tablas etiqueta/valor y cabeceras «Bien N». La referencia catastral puede venir con 14 o 20 caracteres o solo en la descripción; algunos edictos no la publican (entonces se busca por dirección). Anuncios de `www.boe.es` (HTML): solo se buscan referencias catastrales; los PDF no se leen.
+- **Reutilización** (https://www.boe.es/informacion/aviso_legal/index.php, licencia tipo de 27/06/2024): uso comercial y no comercial permitido para los documentos de la sede del BOE, citando «Basado en datos de la Agencia Estatal Boletín Oficial del Estado» con enlace; prohibido desnaturalizar el sentido, sugerir carácter oficial o patrocinio del BOE; hay que identificar las modificaciones, mencionar la fecha de actualización si consta y respetar el RGPD (las subastas pueden contener datos personales). Algunos documentos pueden tener condiciones especiales. **Pendiente:** confirmar si cubre `subastas.boe.es` y si el portal tiene condiciones de uso propias.
+- **Pendiente crítico:** contrastar con el portal real (`scripts/check-boe.sh`) y guardar fixtures reales en `muestras-fuentes/`. Una petición por pestaña y lote, pausa de 250 ms, máximo 25 lotes.
+
+## IGN/CNIG, SIGPAC, INE, MITECO, AEMET
 Registrados como "pendiente de investigar". No se han comprobado disponibilidad, licencia ni autenticación (AEMET suele requerir clave: confirmar).
 
 ## Información que NO existe como API pública libre

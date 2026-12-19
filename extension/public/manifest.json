@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "INMUEBLEXUS",
   "short_name": "INMUEBLEXUS",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Investiga un inmueble con datos oficiales del Catastro y genera un expediente con fuentes, fechas y limitaciones.",
   "minimum_chrome_version": "116",
   "icons": {
@@ -35,7 +35,9 @@
     "https://*.fotocasa.es/*",
     "https://*.habitaclia.com/*",
     "https://*.pisos.com/*",
-    "https://www.cartociudad.es/*"
+    "https://www.cartociudad.es/*",
+    "https://subastas.boe.es/*",
+    "https://www.boe.es/*"
   ],
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'"
