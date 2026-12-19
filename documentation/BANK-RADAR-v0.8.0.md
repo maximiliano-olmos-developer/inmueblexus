@@ -24,3 +24,6 @@ No hecho: backend, Supabase/PostGIS, RLS, cuentas, IA con modelo de lenguaje, se
 
 ## Integración con `feature/catastro-bu-ad`
 Ambas ramas parten de `main`. Conflictos previsibles: `sidepanel.tsx`, `sources/registry.ts` (aquí se divide `catastro-inspire`), `documentation/DATA_SOURCES.md`. `sources/catastroInspire.ts` (rama BU/AD) y `sources/inspire.ts` (esta) solapan en CP: conviene que el resolutor del paso 2 use el de la rama BU/AD y conserve `core/geometry.ts`.
+
+## Mascota (CAPYBARA_BRAND_ASSETS)
+Originales del propietario en `assets/mascot/capybara-original/` (no entran en la extensión). Variantes WebP 240/480 px en `extension/public/mascot/` (≈ 160 KB en total, con `manifest.json`). Componente `components/Capybara.tsx`; usos: estados vacíos del Radar y de Inversión, y lista de oportunidades (variante «extasiado» solo si hay una con puntuación alta). La hoja de modelo no se incluye en la extensión. La cuenta atrás de subastas está en otra rama (`feature/catastro-bu-ad`): ahí irán las variantes de «PUJO».

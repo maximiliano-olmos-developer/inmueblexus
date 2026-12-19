@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Capybara } from './Capybara';
 import { RadarMap, LEGEND, type MapMode } from './RadarMap';
 import { eur, fmtDate, m2 } from './Fields';
 import { assetFromProperty, CATEGORY_LABEL, dedupeAssets, filterAssets, ORIGIN_LABEL, tagAsset, type AssetCategory, type AssetOrigin, type RadarAsset } from '../core/radar';
@@ -116,7 +117,7 @@ export function RadarView({ saved, onOpen, onAnalyzeRc }: Props) {
           ['Referencias oficiales', saved.filter((p) => p.rc.status === 'official' || p.rc.status === 'verified').length], ['Oportunidades (puntuación ≥ 45 y datos suficientes)', scored.filter((s) => s.opp.total >= 45 && s.opp.grade !== 'insuficiente').length],
           ['Municipios cubiertos', new Set(all.map((a) => (a.municipality ?? '').toLowerCase()).filter(Boolean)).size], ['Fuentes integradas', healthOk],
         ] as const).map(([l, v]) => <div key={l} className="card" style={{ padding: 8 }}><div className="muted small">{l}</div><strong style={{ fontSize: 20 }}>{v}</strong></div>)}</div></section>
-      <section className="card"><h2>Últimas añadidas</h2>{all.length === 0 ? <p className="muted">Aún no hay inmuebles. Analiza un anuncio o una subasta del BOE y guárdalo.</p> : [...all].sort((a, b) => b.consultedAt.localeCompare(a.consultedAt)).slice(0, 5).map((a) => <p key={a.id} className="small"><strong>{a.address ?? a.municipality ?? a.id.slice(0, 8)}</strong> · {ORIGIN_LABEL[a.origin]} · {fmtDate(a.consultedAt)}</p>)}</section>
+      <section className="card"><h2>Últimas añadidas</h2>{all.length === 0 ? <Capybara variant="llave" message="Aún no hay inmuebles. Analiza un anuncio o una subasta del BOE y guárdalo." /> : [...all].sort((a, b) => b.consultedAt.localeCompare(a.consultedAt)).slice(0, 5).map((a) => <p key={a.id} className="small"><strong>{a.address ?? a.municipality ?? a.id.slice(0, 8)}</strong> · {ORIGIN_LABEL[a.origin]} · {fmtDate(a.consultedAt)}</p>)}</section>
       <section className="card"><h2>Alertas recientes</h2>{alerts.length === 0 ? <p className="muted">Sin reglas. Créalas en Inversión → Oportunidades.</p> : alerts.map((r) => { const hits = scored.filter((s) => matchesAlert(r, s)); return <p key={r.id} className="small"><strong>{r.name}</strong>: {hits.length} coincidencia(s) en tu muestra{hits.length ? ` (${hits.slice(0, 3).map((h) => h.asset.address ?? h.asset.id.slice(0, 6)).join(', ')})` : ''}. <button className="linkbtn" onClick={async () => { await removeAlert(r.id); setAlerts(await getAlerts()); }}>Quitar</button></p>; })}<p className="muted small">Las alertas se evalúan al abrir el panel sobre tus datos locales; no hay sondeo en segundo plano.</p></section>
     </>}
 
@@ -134,7 +135,7 @@ export function RadarView({ saved, onOpen, onAnalyzeRc }: Props) {
         <div className="actions" style={{ marginTop: 6 }}>{CATS.map((c) => <label key={c} className="chk"><input type="checkbox" checked={cats.includes(c)} onChange={() => toggle(cats, c, setCats)} /> {CATEGORY_LABEL[c]}</label>)}</div>
         <div className="grid2"><label>Municipio / texto<input value={text} onChange={(e) => setText(e.target.value)} /></label><label>Precio máximo (€)<input inputMode="numeric" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value.replace(/[^\d]/g, ''))} /></label></div>
         <div className="actions"><button className="btn ghost" onClick={() => { setOrigins([]); setCats([]); setText(''); setMaxPrice(''); setRadius(null); setPoly([]); setPolyOn(false); }}>Limpiar filtros</button><button className="btn ghost" disabled={!shown.length} onClick={() => download(`inmueblexus-activos-${new Date().toISOString().slice(0, 10)}.csv`, assetsCsv(shown), 'text/csv;charset=utf-8')}>Exportar CSV</button></div></section>
-      {shown.length === 0 ? <p className="muted">Ningún inmueble de tu muestra cumple estos filtros. No se muestran datos que no existan en las fuentes conectadas.</p> : shown.map(card)}
+      {shown.length === 0 ? <Capybara variant="puja" message="Ningún inmueble de tu muestra cumple estos filtros. No se muestran datos que no existan en las fuentes conectadas." /> : shown.map(card)}
     </>}
 
     {sub === 'mapa' && <>

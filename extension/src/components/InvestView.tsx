@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { eur, m2 } from './Fields';
+import { Capybara } from './Capybara';
 import { assess, EMPTY_INPUTS, toCompareItem, type StoredInputs } from '../core/assess';
 import { assetFromProperty, CATEGORY_LABEL, dedupeAssets, ORIGIN_LABEL } from '../core/radar';
 import { getAllInputs, getTags, saveReport, setInputs, addAlert, getAlerts, removeAlert } from '../core/investStore';
@@ -64,7 +65,7 @@ function Opps(ctx: Ctx) {
       {open === s.asset.id && <ul>{s.opp.parts.map((p) => <li key={p.criterion} className="small"><strong>{p.label}: {p.points}/{p.max}</strong> — {p.reason}</li>)}{s.opp.notes.map((n) => <li key={n} className="small evid warn">{n}</li>)}</ul>}</article>)}
   </section>
   <section className="card"><h2>Rankings</h2><label>Lista<select value={kind} onChange={(e) => setKind(e.target.value as RankKind)}>{(Object.keys(RANK_LABEL) as RankKind[]).map((k) => <option key={k} value={k}>{RANK_LABEL[k]}</option>)}</select></label>
-    {top.length === 0 ? <p className="muted">Sin inmuebles con datos suficientes para esta lista.</p> : <ol>{top.map((s) => <li key={s.asset.id} className="small">{s.asset.address ?? s.asset.municipality} — {s.opp.total.toFixed(0)}/100</li>)}</ol>}</section>
+    {top.length === 0 ? <Capybara variant="puja" message="Sin inmuebles con datos suficientes para esta lista." /> : <><Capybara variant={top.some((s) => s.opp.grade === 'alta') ? 'puja-extasiado' : 'puja'} size={72} message={top.some((s) => s.opp.grade === 'alta') ? 'Hay una oportunidad con puntuación alta y datos suficientes. Verifica antes de decidir.' : undefined} /><ol>{top.map((s) => <li key={s.asset.id} className="small">{s.asset.address ?? s.asset.municipality} — {s.opp.total.toFixed(0)}/100</li>)}</ol></>}</section>
   <section className="card"><h2>Alertas</h2><p className="muted small">Reglas locales: se evalúan al abrir el panel sobre tu muestra. No hay vigilancia en segundo plano.</p>
     <div className="grid2"><label>Nombre<input value={rule.name} onChange={(e) => setRule({ ...rule, name: e.target.value })} /></label><label>Municipio<input value={rule.mun} onChange={(e) => setRule({ ...rule, mun: e.target.value })} /></label><label>Precio máx. (€)<input value={rule.price} onChange={(e) => setRule({ ...rule, price: e.target.value.replace(/\D/g, '') })} /></label><label>Puntuación mín.<input value={rule.score} onChange={(e) => setRule({ ...rule, score: e.target.value.replace(/\D/g, '') })} /></label></div>
     <button className="btn" disabled={!rule.name.trim()} onClick={async () => { const ok = await addAlert({ id: crypto.randomUUID(), name: rule.name.trim().slice(0, 60), municipality: rule.mun.trim() || null, categories: [], origins: [], maxPrice: rule.price ? Number(rule.price) : null, minScore: rule.score ? Number(rule.score) : null, createdAt: new Date().toISOString() }); setAlerts(await getAlerts()); setMsg(ok ? 'Alerta creada.' : 'Máximo de alertas alcanzado.'); setRule({ name: '', mun: '', price: '', score: '' }); }}>Crear alerta</button>{msg && <p className="alert info">{msg}</p>}
@@ -101,7 +102,7 @@ export function InvestView({ saved, onOpen }: { saved: PropertyRecord[]; onOpen:
   const a = useMemo(() => (sel ? assess(sel, cur(), all, tags[sel.id]) : null), [sel, form, all, tags]); // eslint-disable-line react-hooks/exhaustive-deps
   const persist = async () => { if (!sel) return; await setInputs(sel.id, cur()); setStore(await getAllInputs()); setNote('Supuestos guardados en este dispositivo.'); };
 
-  if (saved.length === 0) return <section className="card"><h2>Inversión</h2><p className="muted">Primero guarda al menos un expediente (pestaña Analizar). Aquí podrás analizar su compra, estimar la reforma, puntuarlo y compararlo.</p></section>;
+  if (saved.length === 0) return <section className="card"><h2>Inversión</h2><Capybara variant="llave" message="Primero guarda al menos un expediente (pestaña Analizar). Aquí podrás analizar su compra, estimar la reforma, puntuarlo y compararlo." /></section>;
   const picker = <label>Inmueble<select value={selId} onChange={(e) => setSelId(e.target.value)}>{saved.map((p) => <option key={p.id} value={p.id}>{nm(p)}</option>)}</select></label>;
   const num = (f: (typeof FIELDS)[number]) => <label key={f.k}>{f.label}{f.unit ? ` (${f.unit})` : ''}<input inputMode="decimal" value={form[f.k] ?? ''} onChange={(e) => setForm({ ...form, [f.k]: e.target.value.replace(/[^\d.,]/g, '') })} /></label>;
 
