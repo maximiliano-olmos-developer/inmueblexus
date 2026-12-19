@@ -12,8 +12,8 @@ describe('CAPYBARA_BRAND_ASSETS', () => {
     const total = variants.flatMap((v) => [240, 480].map((w) => statSync(new URL(`../public/${capySrc(v, w as 240 | 480).slice(2)}`, import.meta.url)).size)).reduce((a, b) => a + b, 0);
     expect(total).toBeLessThan(250_000);
   });
-  it('los originales se conservan en el repo y el manifiesto de assets es válido', () => {
+  it('los originales se conservan en el repo y el listado de assets (assets.json) es válido', () => {
     for (const f of ['capibara-llave-logotipo', 'capibara-subasta', 'capibara-subasta-extasiado', 'capibara-hoja-modelo']) expect(existsSync(new URL(`../../assets/mascot/capybara-original/${f}.png`, import.meta.url)), f).toBe(true);
-    const m = JSON.parse(readFileSync(new URL('../public/mascot/manifest.json', import.meta.url), 'utf8')); expect(Object.keys(m.assets)).toEqual(expect.arrayContaining(['llave', 'puja', 'puja-extasiado']));
+    const m = JSON.parse(readFileSync(new URL('../public/mascot/assets.json', import.meta.url), 'utf8')); expect(Object.keys(m.assets)).toEqual(expect.arrayContaining(['llave', 'puja', 'puja-extasiado']));
   });
 });
