@@ -9,7 +9,7 @@
 | `storage` | Guardar expedientes y ajustes en el dispositivo del usuario. |
 | `activeTab` | Acceso temporal a la pestaña activa cuando el usuario pulsa el icono: leer su URL y habilitar la búsqueda local de la referencia. |
 | (sin permiso nuevo) | El mapa carga teselas como imágenes desde ovc.catastro.meh.es y www.ign.es tras pulsar «Cargar mapa»; ver política, sección 5. |
-| `scripting` | Solo al pulsar «Buscar la referencia en el anuncio abierto» y solo en los cuatro portales admitidos: ejecutar una función que devuelve únicamente coincidencias con formato de referencia catastral. No se guarda ni se envía el texto de la página. |
+| `scripting` | Solo al pulsar «Buscar la referencia en el anuncio abierto» y solo en los cuatro portales admitidos: ejecutar una función que devuelve únicamente coincidencias con formato de referencia catastral. No se guarda ni se envía el texto de la página. Desde la 0.6.0 una segunda función devuelve además frases de indicios (subasta, herencia, ocupación, banco) con hasta 30 caracteres de contexto previo; solo se guarda la frase, en el dispositivo. |
 | Host opcional `https://ovc.catastro.meh.es/*` | Consultar el Catastro con la referencia catastral que escribe el usuario. Se solicita con un clic y es revocable. |
 
 ## Datos

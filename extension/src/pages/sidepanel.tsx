@@ -11,6 +11,8 @@ import { parseRc, RC_ERROR_ES } from '../core/rc';
 import { MapView } from '../components/MapView';
 import { findCadastralReferences, refsFromMatches, RC_FLAGS, RC_SOURCE } from '../core/extractRc';
 import { coordsFromMatches, placeFromTitle, scanCoordsInPage, scanTitleInPage } from '../core/listingGeo';
+import { SIGNAL_FLAGS, SIGNAL_PATTERNS, SIGNAL_STATUS_LABEL, scanSignalsInPage, signalsFromMatches } from '../core/listingSignals';
+import { DD_STATE_LABEL, NOTA_SIMPLE_HELP, NOTA_SIMPLE_URL, dueDiligence } from '../core/dueDiligence';
 import { CARTOCIUDAD_ORIGIN, geocodePlace } from '../sources/geocoder';
 import { kvGet, kvSet } from '../core/storage';
 import type { Coordinates } from '../core/property';
@@ -143,6 +145,11 @@ function App() {
       if (!nowTab?.url || detectPortal(nowTab.url)?.listingUrl !== l.listingUrl) return; // the user moved on: that navigation starts its own analysis
       if (stamp?.title) lastTitle.current = stamp.title;
       det.refs = got.refs; det.place = got.place;
+      try { // indicios del anuncio (banco, herencia, subasta…): solo frases coincidentes, nunca el texto de la página
+        const [sg] = await chrome.scripting.executeScript({ target: { tabId }, func: scanSignalsInPage, args: [SIGNAL_PATTERNS, SIGNAL_FLAGS, 30] });
+        const sigs = signalsFromMatches(sg?.result, l.listingUrl);
+        setProp((p) => ({ ...p, signals: sigs }));
+      } catch { /* sin acceso a la pestaña: no hay indicios que mostrar */ }
       if (got.refs.length === 1) {
         setRcInput(got.refs[0]); setOrigin({ rc: got.refs[0], kind: 'listing_text' }); setDetected(det);
         setMsg({ kind: 'info', text: 'El anuncio publica la referencia catastral. Consultando el Catastro…' });
@@ -388,7 +395,16 @@ function App() {
           </section>
 
           <section className="card"><h2>5. Documentación pendiente</h2>
-            <ul className="check">{prop.checklist.map((c) => <li key={c.id}><label><input type="checkbox" checked={c.done} onChange={() => setProp({ ...prop, checklist: prop.checklist.map((x) => (x.id === c.id ? { ...x, done: !x.done } : x)) })} /> {c.label}</label></li>)}</ul>
+            {(prop.signals ?? []).length > 0 && <div className="alert info"><strong>Indicios en el texto del anuncio</strong>
+              <p className="muted">{SIGNAL_STATUS_LABEL}. Son frases que aparecen en el anuncio, no hechos comprobados.</p>
+              <ul>{(prop.signals ?? []).map((x) => <li key={x.kind}>{x.label}: «{x.phrases.join('», «')}»</li>)}</ul></div>}
+            <ul className="check">{dueDiligence(prop.checklist, prop.signals).map((c) => <li key={c.id}>
+              <label><input type="checkbox" checked={prop.checklist.find((x) => x.id === c.id)?.done ?? false} onChange={() => setProp({ ...prop, checklist: prop.checklist.map((x) => (x.id === c.id ? { ...x, done: !x.done } : x)) })} /> {c.label}</label>
+              {' '}<span className={`evid ${c.state === 'alert' ? 'warn' : ''}`}>{DD_STATE_LABEL[c.state]}</span>
+              {c.reasons.map((r, i) => <p key={i} className="muted">{r}</p>)}
+              {c.id === 'nota-simple' && <p><a className="btn ghost" href={NOTA_SIMPLE_URL} target="_blank" rel="noopener noreferrer">Solicitar la nota simple en la sede de Registradores ↗</a><span className="muted"> {NOTA_SIMPLE_HELP}</span></p>}
+            </li>)}</ul>
+            <p className="muted">Marcar un documento indica que lo tienes: la extensión no lo revisa. La extensión no consulta titularidad, cargas ni deudas.</p>
           </section>
 
           <section className="card"><h2>6. Estado de la investigación</h2>

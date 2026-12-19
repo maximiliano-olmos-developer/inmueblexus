@@ -1,5 +1,6 @@
 import { declared, notQueried, type Field } from './evidence';
 import type { PortalId } from './portals';
+import type { ListingSignal } from './listingSignals';
 
 export interface SourceQuery { sourceId: string; url: string; at: string; ok: boolean; error?: string }
 export interface ChecklistItem { id: string; label: string; done: boolean }
@@ -17,6 +18,8 @@ export interface PropertyRecord {
   queries: SourceQuery[];
   snapshots: { sourceId: string; queriedAt: string; xml: string }[];
   checklist: ChecklistItem[];
+  /** Indicios leídos del texto del anuncio (declarados por el anunciante, sin verificar). Opcional: expedientes antiguos no lo tienen. */
+  signals?: ListingSignal[];
 }
 
 export const DEFAULT_CHECKLIST: Omit<ChecklistItem, 'done'>[] = [

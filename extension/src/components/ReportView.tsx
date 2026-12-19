@@ -1,5 +1,7 @@
 import { STATUS_LABEL } from '../core/evidence';
 import { findDiscrepancies, type PropertyRecord } from '../core/property';
+import { DD_STATE_LABEL, NOTA_SIMPLE_URL, dueDiligence } from '../core/dueDiligence';
+import { SIGNAL_STATUS_LABEL } from '../core/listingSignals';
 import { PORTAL_NAME } from '../core/portals';
 import { getSource } from '../sources/registry';
 import { eur, FieldRow, fmtDate, m2, osmLink, StatusBadge } from './Fields';
@@ -16,7 +18,8 @@ export const LIMITATIONS = [
 
 export function ReportView({ property: p, issuedAt, version = 1 }: { property: PropertyRecord; issuedAt: string; version?: number }) {
   const disc = findDiscrepancies(p);
-  const pending = p.checklist.filter((c) => !c.done);
+  const dd = dueDiligence(p.checklist, p.signals);
+  const signals = Array.isArray(p.signals) ? p.signals : [];
   const coords = p.coordinates.value;
   const sourcesUsed = [...new Set(p.queries.map((q) => q.sourceId))];
   return (
@@ -80,9 +83,13 @@ export function ReportView({ property: p, issuedAt, version = 1 }: { property: P
         </tbody></table>
       </section>
 
-      <section><h2>7. Documentación pendiente</h2>
-        {pending.length === 0 ? <p className="muted">El usuario ha marcado toda la documentación como recibida. El informe no la ha revisado.</p>
-          : <ul>{pending.map((c) => <li key={c.id}>{c.label}</li>)}</ul>}
+      <section><h2>7. Documentación y due diligence</h2>
+        {signals.length > 0 && <><p className="muted">Indicios en el texto del anuncio ({SIGNAL_STATUS_LABEL}). No prueban titularidad, cargas ni herencia.</p>
+          <ul>{signals.map((x) => <li key={x.kind}>{x.label}: «{x.phrases.join('», «')}»</li>)}</ul></>}
+        <table><thead><tr><th>Documento o comprobación</th><th>Estado</th></tr></thead><tbody>
+          {dd.map((c) => <tr key={c.id}><td>{c.label}{c.reasons.map((r, i) => <div key={i} className="evid">{r}</div>)}</td><td>{DD_STATE_LABEL[c.state]}</td></tr>)}
+        </tbody></table>
+        <p className="muted">VERIFICADO = el usuario indica que dispone del documento; el informe no lo ha revisado. La nota simple se solicita en {NOTA_SIMPLE_URL}.</p>
       </section>
 
       <section><h2>8. Fuentes consultadas</h2>

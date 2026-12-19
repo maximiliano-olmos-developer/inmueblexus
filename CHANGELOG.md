@@ -35,4 +35,7 @@
 
 ## 0.6.0 (sin publicar, 19/12/2026)
 - Renumeración de 0.4.1 a 0.6.0 para evitar confusión con los paquetes 0.5.x de otras líneas de trabajo. El código es el de 0.4.1 más el motor financiero (`src/core/finance.ts`, 27 pruebas, PROBADO con datos sintéticos, sin interfaz todavía). La lectura de subastas del BOE de la 0.5.0 NO está incluida (falta su código fuente).
-- Total: 108 pruebas unitarias. `npm run build` y `scripts/check-manifest.mjs` pasan. Sigue sin verificarse en Chrome real la búsqueda por dirección, el clic en parcela, parcelas urbanas y de Canarias, y el cambio automático de anuncio.
+- Indicios en el anuncio (`src/core/listingSignals.ts`): banco/gestora, ejecución, subasta, herencia, copropiedad, ocupación, nuda propiedad. Se muestran con la frase encontrada y el estado «Declarado por el anuncio (sin verificar)»; nunca como hecho. Filtro de negaciones («sin ocupación», «no es una herencia»). PROBADO con textos sintéticos; sin probar en anuncios reales ni en Chrome.
+- Due diligence con tres estados (`src/core/dueDiligence.ts`): VERIFICADO (el usuario indica que tiene el documento) / PENDIENTE DE VERIFICACIÓN / ALERTA (un indicio hace relevante el documento). Aparece en el panel y en el informe.
+- Botón «Solicitar la nota simple en la sede de Registradores» (enlace a `https://sede.registradores.org/site/home`, URL citada en resoluciones del BOE; no verificada con una consulta directa). La extensión no consulta titularidad, cargas ni deudas. Política de privacidad y ficha de tienda actualizadas.
+- Total: 119 pruebas unitarias. `npm run build` y `scripts/check-manifest.mjs` pasan. Sigue sin verificarse en Chrome real la búsqueda por dirección, el clic en parcela, parcelas urbanas y de Canarias, y el cambio automático de anuncio.
