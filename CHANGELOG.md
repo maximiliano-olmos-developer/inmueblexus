@@ -66,3 +66,6 @@
 - Lectura automática: ya no se calla. Si no puede leer la pestaña o el anuncio no publica la referencia, el panel lo dice y explica cómo reintentar. Si la página aún muestra el anuncio anterior, no se lee (evita mezclar la referencia del anuncio previo en el expediente nuevo).
 - Pruebas: `tests/sigpac.test.ts` (10) con tres respuestas reales como fixtures. Estado: IMPLEMENTADO / PROBADO con respuesta real; **no verificado en Chrome**. Las fixtures son datos públicos del MAPA; su licencia de reutilización no está revisada.
 
+
+## 0.8.0 (sin publicar)
+- Pestañas Radar e Inversión; conector Catastro INSPIRE de parcelas; Bank Radar con procedencia y evidencia; Market Intelligence; Reform Estimator; Opportunity Scanner; Analista determinista; Comparador; informes PDF; DATA SOURCES con estados. Ver documentation/BANK-RADAR-v0.8.0.md.

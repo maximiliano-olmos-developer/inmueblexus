@@ -41,3 +41,5 @@ body { overflow-x: hidden; } .app, .content, .card, .grid2 > * { min-width: 0; m
 .card p, .alert, .cands li, label, .muted, .evid, .val { overflow-wrap: anywhere; } .row { flex-wrap: wrap; } .btn { white-space: normal; text-align: center; }
 .frow .linkbtn { margin-top: 4px; }
 .evid.warn { color: var(--amber); font-weight: 600; } a.btn { display: inline-block; text-decoration: none; }
+.rt { width: 100%; border-collapse: collapse; } .rt th, .rt td { text-align: left; padding: 4px 6px; border: 1px solid var(--line); vertical-align: top; } .rt th { background: #f1f5f9; }
+select { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: #fff; } details { margin: 6px 0; } summary { cursor: pointer; font-weight: 600; }

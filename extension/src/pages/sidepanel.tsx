@@ -22,7 +22,9 @@ import { estimateParcels, type ParcelEstimate } from '../sources/catastroEstimat
 import { backupJson, deleteProperty, importProperties, listProperties, MAX_BACKUP_BYTES, parseBackup, saveProperty } from '../core/store';
 import { SOURCE_ERROR_ES, SourceError } from '../sources/errors';
 import { applyLookup, CATASTRO_ORIGIN, CatastroProvider } from '../sources/catastro';
-import { SOURCES } from '../sources/registry';
+import { RadarView } from '../components/RadarView';
+import { InvestView } from '../components/InvestView';
+import { SourcesView } from '../components/SourcesView';
 import { auctionRecord, BoeSubastasProvider, type AuctionLoad } from '../sources/boeSubastas';
 import { detectBoe, extractPageInPage, splitStreet, type PageRead } from '../core/boe';
 import { eur } from '../components/Fields';
@@ -52,7 +54,7 @@ function scanPage(source: string, flags: string): string[] {
 }
 
 function App() {
-  const [tab, setTab] = useState<'analyze' | 'map' | 'saved' | 'sources'>('analyze');
+  const [tab, setTab] = useState<'analyze' | 'map' | 'radar' | 'invest' | 'saved' | 'sources'>('analyze');
   const [access, setAccess] = useState<boolean | null>(null);
   const [prop, setProp] = useState<PropertyRecord>(() => newProperty(crypto.randomUUID()));
   const [rcInput, setRcInput] = useState('');
@@ -401,7 +403,7 @@ function App() {
     <div className="app">
       <header className="top"><div><strong className="brand">INMUEBLEXUS</strong><span className="muted"> Property Intelligence</span><div className="lema">INVESTIGA. DECIDE. COMPRA.</div></div></header>
       <nav className="tabs" role="tablist">
-        {([['analyze', 'Analizar'], ['map', 'Mapa'], ['saved', `Guardados (${saved.length})`], ['sources', 'Fuentes']] as const).map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{l}</button>)}
+        {([['analyze', 'Analizar'], ['map', 'Mapa'], ['radar', 'Radar'], ['invest', 'Inversión'], ['saved', `Guardados (${saved.length})`], ['sources', 'Fuentes']] as const).map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{l}</button>)}
       </nav>
       <main className="content">
         {msg && <p className={`alert ${msg.kind}`} role={msg.kind === 'error' ? 'alert' : 'status'}>{msg.text}</p>}
@@ -534,11 +536,9 @@ function App() {
               <button className="btn ghost" onClick={() => chrome.tabs.create({ url: chrome.runtime.getURL(`report.html?id=${p.id}`) })} disabled={p.rc.status !== 'official'}>Informe</button>
               <button className="linkbtn" onClick={async () => { await deleteProperty(p.id); refresh(); }}>Eliminar</button></div></article>)))}
 
-        {tab === 'sources' && SOURCES.map((s) => (
-          <article key={s.id} className="card"><h3>{s.name}</h3><p className="muted">{s.organization}</p>
-            <p><span className={`badge ${s.implementation === 'implemented' ? 'official' : 'not_queried'}`}>{s.implementation === 'implemented' ? 'Integrada' : 'No integrada'}</span>{' '}
-              <span className="badge pending">{s.verification === 'live_tested' ? 'Probada con el servicio real' : s.verification === 'documented' ? 'Documentada, sin probar en real' : 'Sin verificar'}</span></p>
-            <ul>{s.limitations.map((l) => <li key={l} className="muted">{l}</li>)}</ul></article>))}
+        {tab === 'sources' && <SourcesView />}
+        {tab === 'radar' && <RadarView saved={saved} onOpen={(p) => { load(p); setTab('analyze'); }} onAnalyzeRc={(rc) => fromMap(rc, null)} />}
+        {tab === 'invest' && <InvestView saved={saved} onOpen={(p) => { load(p); setTab('analyze'); }} />}
       </main>
     </div>
   );
