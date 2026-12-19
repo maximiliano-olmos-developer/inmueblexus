@@ -59,11 +59,11 @@ export const SOURCES: SourceRecord[] = [
     implementation: 'implemented', verification: 'live_tested',
   },
   {
-    id: 'sigpac', name: 'SIGPAC: parcelas y recintos agrícolas (WMS)', organization: 'Ministerio de Agricultura, Pesca y Alimentación',
-    docsUrl: 'https://www.mapa.gob.es/es/agricultura/temas/sistema-de-informacion-geografica-de-parcelas-agricolas-sigpac-/', type: 'WMS', endpoint: 'https://wms.mapa.gob.es/sigpac/wms', format: 'XML (GetCapabilities)', auth: 'none',
+    id: 'sigpac', name: 'SIGPAC: parcelas y recintos agrícolas (WMS GetFeatureInfo)', organization: 'Ministerio de Agricultura, Pesca y Alimentación',
+    docsUrl: 'https://www.mapa.gob.es/es/agricultura/temas/sistema-de-informacion-geografica-de-parcelas-agricolas-sigpac-/', type: 'WMS', endpoint: 'https://wms.mapa.gob.es/sigpac/ows', format: 'JSON (GetFeatureInfo, capa AU.Sigpac:recinto)', auth: 'none',
     license: null, coverage: 'España', updateFrequency: null,
-    limitations: ['Sondeo del 19/12/2026: GetCapabilities respondió HTTP 200 con CORS abierto. Capas: AU.Sigpac:recinto, AU.Sigpac:e_paisaje (y _linea, _punto) y AU.Sigpac:linea_declaracion; las cinco son consultables (queryable) y el servicio declara GetFeatureInfo y los sistemas EPSG:3857, 4326, 4258 y 25829-25831.', 'Sin conector: falta una respuesta real de GetFeatureInfo para saber qué atributos devuelve y en qué formato.', 'Segundo candidato que también respondió: sigpac-hubcloud.es/wms. Falta decidir cuál es el servicio oficial vigente. Licencia sin revisar.', 'SIGPAC no sustituye al Catastro ni acredita titularidad o clasificación urbanística.'],
-    implementation: 'not_implemented', verification: 'live_tested',
+    limitations: ['Integrada (v0.7.4) solo como consulta manual del recinto agrícola en el punto catastral de una parcela rústica: polígono, parcela, recinto, uso, superficie, pendiente e incidencias. Probada con respuestas reales del 19/12/2026 (Vilalba, Lugo); sin probar aún en Chrome.', 'El servicio declara GetFeatureInfo en text/html y application/json (text/plain da ForbiddenFormat). Su JSON NO es válido (trae la plantilla «$ {feature.altitud.value}» sin rellenar): el conector la sanea y no usa la altitud.', 'Falla a ratos con «502 Proxy Error» (7 de 9 peticiones en un sondeo): se reintenta hasta 4 veces y, si persiste, se avisa sin inventar datos.', 'Requiere el permiso opcional https://wms.mapa.gob.es/*, que Chrome pide al pulsar el botón.', 'Licencia y condiciones de reutilización sin revisar. Segundo candidato que respondió: sigpac-hubcloud.es/wms (no usado).', 'SIGPAC es uso agrícola declarado: no acredita titularidad, linderos ni clasificación urbanística, y el recinto puede no coincidir con toda la parcela catastral.'],
+    implementation: 'implemented', verification: 'live_tested',
   },
   {
     id: 'ine', name: 'INE: API JSON (INEbase)', organization: 'Instituto Nacional de Estadística',

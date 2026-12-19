@@ -3,6 +3,7 @@ import type { PortalId } from './portals';
 import type { ListingSignal } from './listingSignals';
 import type { AuctionRecord } from './auction';
 import { sameName } from './boe';
+import type { SigpacRecinto } from './sigpac';
 
 export interface SourceQuery { sourceId: string; url: string; at: string; ok: boolean; error?: string }
 export interface ChecklistItem { id: string; label: string; done: boolean }
@@ -24,6 +25,8 @@ export interface PropertyRecord {
   signals?: ListingSignal[];
   /** Present when the record comes from a BOE auction (subastas.boe.es). Every datum keeps the BOE evidence. */
   auction?: AuctionRecord;
+  /** Recinto agrícola de SIGPAC en el punto catastral (solo parcelas rústicas). Uso agrícola declarado: no acredita titularidad ni clasificación urbanística. */
+  sigpac?: Field<SigpacRecinto>;
 }
 
 export const DEFAULT_CHECKLIST: Omit<ChecklistItem, 'done'>[] = [

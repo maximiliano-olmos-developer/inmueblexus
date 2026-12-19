@@ -26,6 +26,9 @@ import { SOURCES } from '../sources/registry';
 import { auctionRecord, BoeSubastasProvider, type AuctionLoad } from '../sources/boeSubastas';
 import { detectBoe, extractPageInPage, splitStreet, type PageRead } from '../core/boe';
 import { eur } from '../components/Fields';
+import { notQueried } from '../core/evidence';
+import { isNonAgricultural, SIGPAC_LIMITS, type SigpacRecinto } from '../core/sigpac';
+import { fetchSigpac, SIGPAC_ORIGIN } from '../sources/sigpac';
 import { SourceError as SrcErr } from '../sources/errors';
 import { decideSwitch, findSavedFor, hasWork, isFreshStamp, scanStamp, type PageStamp } from '../core/listingSwitch';
 
@@ -131,13 +134,15 @@ function App() {
       const det: Detected = { url: l.listingUrl, portal: l.portal, refs: [], estimated: null, point: null, pointSource: null, place: null };
       const tabId = tab.id;
       // Single-page sites change the address before the content: wait until the page shows THIS listing, never read the previous one by mistake.
-      let stamp: PageStamp | undefined;
+      let stamp: PageStamp | undefined; let fresh = false;
       for (let i = 0; i < 5; i++) {
         try { const [st] = await chrome.scripting.executeScript({ target: { tabId }, func: scanStamp }); stamp = st?.result as PageStamp | undefined; } catch { stamp = undefined; }
-        if (isFreshStamp(stamp, tab.url, changed ? lastTitle.current : null)) break;
+        if (isFreshStamp(stamp, tab.url, changed ? lastTitle.current : null)) { fresh = true; break; }
         if (i < 4) await sleep(900);
       }
       if (!current()) return;
+      // Never read a page that still shows the previous listing: its reference would end up in the new dossier.
+      if (auto && changed && !fresh) return setMsg({ kind: 'info', text: 'La página aún mostraba el anuncio anterior, así que no he leído nada para no mezclar datos. Cuando cargue, pulsa «Buscar o estimar la referencia en el anuncio abierto».' });
       const readPage = async () => {
         const [r1] = await chrome.scripting.executeScript({ target: { tabId }, func: scanPage, args: [RC_SOURCE, RC_FLAGS] });
         const refs = refsFromMatches(Array.isArray(r1?.result) ? r1.result : []);
@@ -182,11 +187,12 @@ function App() {
         } catch (e) { const q = (e as { queries?: PropertyRecord['queries'] }).queries; if (q) setProp((p) => ({ ...p, queries: [...p.queries, ...q] })); }
       }
       setDetected(det);
-      if (!auto || l.listingId) setMsg({ kind: 'info', text: 'El anuncio no publica la referencia catastral y no pude localizarlo. Búscala por dirección, en el mapa, en el recibo del IBI o en la escritura.' });
+      setMsg({ kind: 'info', text: 'El anuncio no publica la referencia catastral y no pude localizarlo. Búscala por dirección, en el mapa, en el recibo del IBI o en la escritura. Si el anuncio sí la muestra, pulsa «Buscar o estimar la referencia en el anuncio abierto» cuando termine de cargar.' });
     } catch (e) {
       const q = (e as { queries?: PropertyRecord['queries'] }).queries; if (q) setProp((p) => ({ ...p, queries: [...p.queries, ...q] }));
       const se = e instanceof SourceError ? e : null;
-      if (!auto || se) setMsg({ kind: 'error', text: se ? SOURCE_ERROR_ES[se.kind] : TAB_HELP });
+      if (my !== runId.current) return; // another listing took over: its own run reports
+      setMsg({ kind: auto && !se ? 'info' : 'error', text: se ? SOURCE_ERROR_ES[se.kind] : auto ? 'No pude leer el anuncio automáticamente (Chrome no me dejó leer la pestaña o la página cambió). Pulsa «Buscar o estimar la referencia en el anuncio abierto» para reintentarlo.' : TAB_HELP });
     } finally { if (my === runId.current) setPageBusy(false); }
   }
   async function archiveCurrent(): Promise<'none' | 'saved' | 'full'> {
@@ -323,6 +329,24 @@ function App() {
       setMsg({ kind: 'error', text: se?.kind === 'invalid_input' ? 'Indica provincia, municipio y calle.' : `${se ? SOURCE_ERROR_ES[se.kind] : 'Error inesperado.'}${se?.detail ? ` (${se.detail})` : ''} Revisa que provincia, municipio y calle estén escritos como en el Catastro (sin abreviar).` });
     } finally { setBusy(false); }
   }
+  async function checkSigpac() {
+    const c = prop.coordinates.value; if (!c) return;
+    const want = [`${SIGPAC_ORIGIN}/*`]; const my = runId.current;
+    let ok = await chrome.permissions.contains({ origins: want }).catch(() => false);
+    if (!ok) ok = await chrome.permissions.request({ origins: want }).catch(() => false);
+    if (!ok) return setMsg({ kind: 'error', text: 'Sin este permiso no se puede consultar SIGPAC.' });
+    setBusy(true); setMsg({ kind: 'info', text: 'Consultando SIGPAC… el servicio falla a ratos y se reintenta solo.' });
+    try {
+      const r = await fetchSigpac(c);
+      if (my !== runId.current) return; // the user moved to another listing meanwhile
+      setProp((p) => ({ ...p, sigpac: r.field, queries: [...p.queries, r.query] }));
+      setMsg({ kind: 'info', text: 'SIGPAC respondió. Es el uso agrícola declarado del recinto en el punto de la parcela catastral.' });
+    } catch (e) {
+      const q = (e as { queries?: PropertyRecord['queries'] }).queries; if (q && my === runId.current) setProp((p) => ({ ...p, queries: [...p.queries, ...q] }));
+      const se = e instanceof SourceError ? e : null;
+      setMsg({ kind: 'error', text: se?.kind === 'not_found' ? 'SIGPAC no tiene ningún recinto en ese punto.' : se ? `${SOURCE_ERROR_ES[se.kind]}${se.status ? ` (HTTP ${se.status})` : ''} Vuelve a intentarlo en unos minutos.` : 'Error inesperado al consultar SIGPAC.' });
+    } finally { setBusy(false); }
+  }
   async function exportBackup() {
     const list = await listProperties(); if (!list.length) return setMsg({ kind: 'info', text: 'No hay expedientes que exportar.' });
     const url = URL.createObjectURL(new Blob([backupJson(list)], { type: 'application/json' }));
@@ -452,6 +476,17 @@ function App() {
               <FieldRow label="Clase" field={prop.classification} format={(v) => (v === 'urbano' ? 'Urbano' : 'Rústico')} /><FieldRow label="Uso" field={prop.use} />
               <FieldRow label="Superficie construida" field={prop.builtAreaM2} format={m2} /><FieldRow label="Año" field={prop.year} />
               <FieldRow label="Coordenadas" field={prop.coordinates} format={(c) => `${c.lat.toFixed(5)}, ${c.lon.toFixed(5)}`} /></dl>
+            {prop.classification.value === 'rustico' && prop.coordinates.value && <>
+              <h3>SIGPAC (recinto agrícola)</h3>
+              <dl><FieldRow label="Recinto SIGPAC" field={prop.sigpac ?? notQueried<SigpacRecinto>()} format={(r) => `Polígono ${r.polygon} · Parcela ${r.parcel} · Recinto ${r.enclosure}`} />
+                <FieldRow label="Uso SIGPAC" field={prop.sigpac ?? notQueried<SigpacRecinto>()} format={(r) => r.use ?? 'Sin dato'} />
+                <FieldRow label="Superficie del recinto" field={prop.sigpac ?? notQueried<SigpacRecinto>()} format={(r) => (r.areaHa === null ? 'Sin dato' : `${r.areaHa.toLocaleString('es-ES')} ha`)} />
+                <FieldRow label="Pendiente" field={prop.sigpac ?? notQueried<SigpacRecinto>()} format={(r) => (r.slopePct === null ? 'Sin dato' : `${r.slopePct} %`)} /></dl>
+              {prop.sigpac?.value && prop.sigpac.value.incidences.length > 0 && <p className="muted">Incidencias SIGPAC: {prop.sigpac.value.incidences.join('; ')}</p>}
+              {prop.sigpac?.value && isNonAgricultural(prop.sigpac.value) && <div className="alert info"><p>El recinto en ese punto no es de uso agrícola ({prop.sigpac.value.use}). Es normal si el punto cae en un camino o en suelo urbano.</p></div>}
+              <p className="muted">{SIGPAC_LIMITS}</p>
+              <button className="btn ghost" disabled={busy} onClick={checkSigpac}>{busy ? 'Consultando…' : prop.sigpac ? 'Volver a consultar SIGPAC' : 'Consultar SIGPAC'}</button>
+            </>}
           </section>
 
           <section className="card"><h2>3. Datos del anuncio (los introduces tú)</h2>

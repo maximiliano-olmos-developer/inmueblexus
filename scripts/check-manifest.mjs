@@ -7,7 +7,7 @@ const perms = [...(m.permissions ?? [])].sort().join(',');
 if (perms !== 'activeTab,scripting,sidePanel,storage') errors.push(`permissions inesperados: ${perms}`);
 if (m.host_permissions?.length) errors.push('no debe haber host_permissions (solo opcionales)');
 if (m.content_scripts) errors.push('no debe haber content_scripts');
-const expectedOpt = ['https://ovc.catastro.meh.es/*', 'https://*.idealista.com/*', 'https://*.idealista.pt/*', 'https://*.idealista.it/*', 'https://*.fotocasa.es/*', 'https://*.habitaclia.com/*', 'https://*.pisos.com/*', 'https://www.cartociudad.es/*', 'https://subastas.boe.es/*', 'https://www.boe.es/*'].sort().join(',');
+const expectedOpt = ['https://ovc.catastro.meh.es/*', 'https://*.idealista.com/*', 'https://*.idealista.pt/*', 'https://*.idealista.it/*', 'https://*.fotocasa.es/*', 'https://*.habitaclia.com/*', 'https://*.pisos.com/*', 'https://www.cartociudad.es/*', 'https://subastas.boe.es/*', 'https://www.boe.es/*', 'https://wms.mapa.gob.es/*'].sort().join(',');
 const opt = [...(m.optional_host_permissions ?? [])].sort().join(',');
 if (opt !== expectedOpt) errors.push(`optional_host_permissions inesperados: ${opt}`);
 if (!/script-src 'self'/.test(m.content_security_policy?.extension_pages ?? '')) errors.push("CSP debe fijar script-src 'self'");
