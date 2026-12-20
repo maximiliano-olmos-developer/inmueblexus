@@ -69,3 +69,11 @@
 
 ## 0.8.0 (sin publicar)
 - Pestañas Radar e Inversión; conector Catastro INSPIRE de parcelas; Bank Radar con procedencia y evidencia; Market Intelligence; Reform Estimator; Opportunity Scanner; Analista determinista; Comparador; informes PDF; DATA SOURCES con estados. Ver documentation/BANK-RADAR-v0.8.0.md.
+
+## 0.8.1 (sin publicar, 20/12/2026; `version` 10.8.1, mayor que la 10.8.0)
+- Universo visual: reparto de personajes y dos escenas de la sala de subastas (`public/universo/`, WebP optimizados, 188 KB en total, locales; sin imágenes remotas). Se muestran en la pestaña nueva «Buscar» dentro de «Universo INMUEBLEXUS», con la nota «personajes ficticios: no representan a ninguna persona ni entidad real». El logotipo con la llave y las dos capibaras con el cartel «PUJO» ya estaban en `public/mascot/` y no cambian. Cabecera del panel con el icono de la capibara. Los vídeos, fondos de sala y hojas de referencia NO van en la extensión.
+- Pestaña «Buscar» (`components/PortalsView.tsx`, `core/portalLinks.ts`): botones que abren en una pestaña nueva la web principal de Idealista, Fotocasa, Habitaclia, Pisos.com, el Portal de Subastas del BOE, Servihabitat, Solvia, Altamira, Aliseda, Hipoges, Anticipa, BuildingCenter, SAREB y Facilitea Casa. Son enlaces, NO conectores: no leen nada, no llevan parámetros de seguimiento (`rel="noopener noreferrer"`) y no cambian el estado de ninguna fuente en DATA SOURCES (los portales de entidades siguen `not_implemented`). Se dejan fuera Santander y BBVA (el registro apunta a la web general del banco, no a un portal de inmuebles) y `cabanksrealestate.com` (no resuelve).
+- La barra de pestañas se desplaza horizontalmente al haber siete.
+- Sin permisos nuevos ni `host_permissions`; `check-manifest.mjs` sin cambios.
+- Pruebas: `tests/portalLinks.test.ts` (enlaces https sin parámetros, ids y hosts únicos, ninguna entidad marcada como legible). Comprobado fuera del repo con una copia mínima del código; el panel completo NO está probado en Chrome real.
+

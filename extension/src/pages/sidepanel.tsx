@@ -25,6 +25,7 @@ import { applyLookup, CATASTRO_ORIGIN, CatastroProvider } from '../sources/catas
 import { RadarView } from '../components/RadarView';
 import { InvestView } from '../components/InvestView';
 import { SourcesView } from '../components/SourcesView';
+import { PortalsView } from '../components/PortalsView';
 import { auctionRecord, BoeSubastasProvider, type AuctionLoad } from '../sources/boeSubastas';
 import { detectBoe, extractPageInPage, splitStreet, type PageRead } from '../core/boe';
 import { eur } from '../components/Fields';
@@ -54,7 +55,7 @@ function scanPage(source: string, flags: string): string[] {
 }
 
 function App() {
-  const [tab, setTab] = useState<'analyze' | 'map' | 'radar' | 'invest' | 'saved' | 'sources'>('analyze');
+  const [tab, setTab] = useState<'analyze' | 'portals' | 'map' | 'radar' | 'invest' | 'saved' | 'sources'>('analyze');
   const [access, setAccess] = useState<boolean | null>(null);
   const [prop, setProp] = useState<PropertyRecord>(() => newProperty(crypto.randomUUID()));
   const [rcInput, setRcInput] = useState('');
@@ -401,9 +402,9 @@ function App() {
   const hasData = prop.rc.status === 'official';
   return (
     <div className="app">
-      <header className="top"><div><strong className="brand">INMUEBLEXUS</strong><span className="muted"> Property Intelligence</span><div className="lema">INVESTIGA. DECIDE. COMPRA.</div></div></header>
+      <header className="top"><div className="brandrow"><img src="./icons/icon48.png" width={36} height={36} alt="" aria-hidden="true" /><div><strong className="brand">INMUEBLEXUS</strong><span className="muted"> Property Intelligence</span><div className="lema">INVESTIGA. DECIDE. COMPRA.</div></div></div></header>
       <nav className="tabs" role="tablist">
-        {([['analyze', 'Analizar'], ['map', 'Mapa'], ['radar', 'Radar'], ['invest', 'Inversión'], ['saved', `Guardados (${saved.length})`], ['sources', 'Fuentes']] as const).map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{l}</button>)}
+        {([['analyze', 'Analizar'], ['portals', 'Buscar'], ['map', 'Mapa'], ['radar', 'Radar'], ['invest', 'Inversión'], ['saved', `Guardados (${saved.length})`], ['sources', 'Fuentes']] as const).map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{l}</button>)}
       </nav>
       <main className="content">
         {msg && <p className={`alert ${msg.kind}`} role={msg.kind === 'error' ? 'alert' : 'status'}>{msg.text}</p>}
@@ -536,6 +537,7 @@ function App() {
               <button className="btn ghost" onClick={() => chrome.tabs.create({ url: chrome.runtime.getURL(`report.html?id=${p.id}`) })} disabled={p.rc.status !== 'official'}>Informe</button>
               <button className="linkbtn" onClick={async () => { await deleteProperty(p.id); refresh(); }}>Eliminar</button></div></article>)))}
 
+        {tab === 'portals' && <PortalsView />}
         {tab === 'sources' && <SourcesView />}
         {tab === 'radar' && <RadarView saved={saved} onOpen={(p) => { load(p); setTab('analyze'); }} onAnalyzeRc={(rc) => fromMap(rc, null)} />}
         {tab === 'invest' && <InvestView saved={saved} onOpen={(p) => { load(p); setTab('analyze'); }} />}
