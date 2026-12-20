@@ -49,3 +49,22 @@ select { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding
 .portals { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px; margin: 6px 0; } .portals .portal { padding: 8px 10px; }
 .portal-notes { margin: 4px 0; padding-left: 18px; }
 .scene { display: block; margin: 8px auto; border-radius: 12px; border: 1px solid var(--line); } .scenes { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; } .scenes .scene { margin: 4px 0; flex: 0 1 170px; }
+/* v0.8.4: universo de fondo + bloques plegables */
+.app { position: relative; isolation: isolate; min-height: 100vh; }
+.uni-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; background-size: cover; background-position: center top; background-repeat: no-repeat; background-color: var(--bg); }
+.uni-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(245,247,250,.90), rgba(245,247,250,.96)); }
+.uni-bg.strong::after { background: linear-gradient(to bottom, rgba(245,247,250,.62), rgba(245,247,250,.90) 70%); }
+.app .card { background: rgba(255,255,255,.94); }
+.app .card.glass { background: rgba(255,255,255,.86); backdrop-filter: blur(2px); }
+.fold { padding: 0; margin: 0; }
+.fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; list-style: none; padding: 10px 14px; cursor: pointer; border-radius: 10px; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::after { content: '▸'; color: var(--gray); flex: none; margin-left: auto; transition: transform .15s; }
+.fold[open] > summary::after { transform: rotate(90deg); }
+.fold > summary:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.fold > summary .badge { flex: none; }
+.fold-h { margin: 0; font-size: 15px; font-weight: 700; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.fold-h3 { font-family: var(--font-d); font-size: 14px; }
+.fold-body { padding: 0 14px 12px; }
+@media (prefers-reduced-motion: reduce) { .fold > summary::after { transition: none; } }
+@media print { .uni-bg { display: none; } }

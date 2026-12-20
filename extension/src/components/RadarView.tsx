@@ -18,6 +18,7 @@ import { SOURCES } from '../sources/registry';
 import { sourceState } from '../core/sourceStatus';
 import { getHealth } from '../core/investStore';
 import type { PropertyRecord } from '../core/property';
+import { Fold } from './Fold';
 
 const inspire = new InspireParcelProvider();
 export const download = (name: string, text: string, mime: string) => { const url = URL.createObjectURL(new Blob([text], { type: mime })); const a = document.createElement('a'); a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 5000); };
@@ -111,35 +112,35 @@ export function RadarView({ saved, onOpen, onAnalyzeRc }: Props) {
     {msg && <p className={`alert ${msg.kind}`}>{msg.text}</p>}
 
     {sub === 'panel' && <>
-      <section className="card"><h2>Panel</h2><p className="muted small">Resumen de lo que has analizado y guardado en este dispositivo. No es el mercado completo.</p>
+      <Fold id="radar-panel" title="Panel" defaultOpen><p className="muted small">Resumen de lo que has analizado y guardado en este dispositivo. No es el mercado completo.</p>
         <div className="grid2">{([
           ['Propiedades indexadas', all.length], ['Activos con procedencia acreditada', all.filter((a) => ['banco', 'sareb', 'fondo', 'servicer'].includes(a.origin)).length], ['Subastas localizadas', all.filter((a) => a.origin === 'subasta_boe').length],
           ['Referencias oficiales', saved.filter((p) => p.rc.status === 'official' || p.rc.status === 'verified').length], ['Oportunidades (puntuación ≥ 45 y datos suficientes)', scored.filter((s) => s.opp.total >= 45 && s.opp.grade !== 'insuficiente').length],
           ['Municipios cubiertos', new Set(all.map((a) => (a.municipality ?? '').toLowerCase()).filter(Boolean)).size], ['Fuentes integradas', healthOk],
-        ] as const).map(([l, v]) => <div key={l} className="card" style={{ padding: 8 }}><div className="muted small">{l}</div><strong style={{ fontSize: 20 }}>{v}</strong></div>)}</div></section>
-      <section className="card"><h2>Últimas añadidas</h2>{all.length === 0 ? <Capybara variant="llave" message="Aún no hay inmuebles. Analiza un anuncio o una subasta del BOE y guárdalo." /> : [...all].sort((a, b) => b.consultedAt.localeCompare(a.consultedAt)).slice(0, 5).map((a) => <p key={a.id} className="small"><strong>{a.address ?? a.municipality ?? a.id.slice(0, 8)}</strong> · {ORIGIN_LABEL[a.origin]} · {fmtDate(a.consultedAt)}</p>)}</section>
-      <section className="card"><h2>Alertas recientes</h2>{alerts.length === 0 ? <p className="muted">Sin reglas. Créalas en Inversión → Oportunidades.</p> : alerts.map((r) => { const hits = scored.filter((s) => matchesAlert(r, s)); return <p key={r.id} className="small"><strong>{r.name}</strong>: {hits.length} coincidencia(s) en tu muestra{hits.length ? ` (${hits.slice(0, 3).map((h) => h.asset.address ?? h.asset.id.slice(0, 6)).join(', ')})` : ''}. <button className="linkbtn" onClick={async () => { await removeAlert(r.id); setAlerts(await getAlerts()); }}>Quitar</button></p>; })}<p className="muted small">Las alertas se evalúan al abrir el panel sobre tus datos locales; no hay sondeo en segundo plano.</p></section>
+        ] as const).map(([l, v]) => <div key={l} className="card" style={{ padding: 8 }}><div className="muted small">{l}</div><strong style={{ fontSize: 20 }}>{v}</strong></div>)}</div></Fold>
+      <Fold id="radar-ultimas" title="Últimas añadidas" defaultOpen>{all.length === 0 ? <Capybara variant="llave" message="Aún no hay inmuebles. Analiza un anuncio o una subasta del BOE y guárdalo." /> : [...all].sort((a, b) => b.consultedAt.localeCompare(a.consultedAt)).slice(0, 5).map((a) => <p key={a.id} className="small"><strong>{a.address ?? a.municipality ?? a.id.slice(0, 8)}</strong> · {ORIGIN_LABEL[a.origin]} · {fmtDate(a.consultedAt)}</p>)}</Fold>
+      <Fold id="radar-alertas" title="Alertas recientes">{alerts.length === 0 ? <p className="muted">Sin reglas. Créalas en Inversión → Oportunidades.</p> : alerts.map((r) => { const hits = scored.filter((s) => matchesAlert(r, s)); return <p key={r.id} className="small"><strong>{r.name}</strong>: {hits.length} coincidencia(s) en tu muestra{hits.length ? ` (${hits.slice(0, 3).map((h) => h.asset.address ?? h.asset.id.slice(0, 6)).join(', ')})` : ''}. <button className="linkbtn" onClick={async () => { await removeAlert(r.id); setAlerts(await getAlerts()); }}>Quitar</button></p>; })}<p className="muted small">Las alertas se evalúan al abrir el panel sobre tus datos locales; no hay sondeo en segundo plano.</p></Fold>
     </>}
 
     {sub === 'buscar' && <>
-      <section className="card"><h2>BANK RADAR</h2>
+      <Fold id="radar-bank" title="BANK RADAR" defaultOpen>
         <p className="muted small">Escribe una ciudad, municipio, código postal, dirección o referencia catastral. Se localiza con CartoCiudad (IGN) y el Catastro, y se cruza con los inmuebles que ya has analizado.</p>
         <div className="row"><input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && void search()} placeholder="Arrecife, Lanzarote · 35500 · 1746209DS4014N" aria-label="Buscar" /><button className="btn" disabled={busy || !q.trim()} onClick={() => void search()}>{busy ? 'Buscando…' : 'Buscar'}</button></div>
         {cands && cands.length > 0 && <ul className="cands">{cands.map((c, i) => <li key={i}><button className="linkbtn" onClick={() => void pick(c)}>{c.label}</button><span className="evid">{c.type ?? 'lugar'}{c.postalCode ? ` · ${c.postalCode}` : ''}{c.refCatastral ? ` · ref. del geocodificador ${c.refCatastral}` : ''}</span></li>)}</ul>}
-      </section>
-      <section className="card"><h2>Cobertura real de esta búsqueda</h2>
+      </Fold>
+      <Fold id="radar-cobertura" title="Cobertura real de esta búsqueda">
         <p className="small"><strong>Tu muestra local:</strong> {shown.length} de {all.length} inmueble(s). <strong>BOE:</strong> solo las subastas que hayas abierto y guardado. <strong>Catastro:</strong> parcelas (no son inmuebles en venta).</p>
-        <p className="small muted">SAREB, bancos, servicers y fondos: <strong>no integrados</strong> (sin API pública confirmada). Mientras tanto puedes etiquetar un inmueble con su procedencia aportando una evidencia. Ver «Fuentes».</p></section>
-      <section className="card"><h2>Filtros</h2>
+        <p className="small muted">SAREB, bancos, servicers y fondos: <strong>no integrados</strong> (sin API pública confirmada). Mientras tanto puedes etiquetar un inmueble con su procedencia aportando una evidencia. Ver «Fuentes».</p></Fold>
+      <Fold id="radar-filtros" title="Filtros" defaultOpen>
         <div className="actions">{ORIGINS.map((o) => <label key={o} className="chk"><input type="checkbox" checked={origins.includes(o)} onChange={() => toggle(origins, o, setOrigins)} /> {ORIGIN_LABEL[o]}</label>)}</div>
         <div className="actions" style={{ marginTop: 6 }}>{CATS.map((c) => <label key={c} className="chk"><input type="checkbox" checked={cats.includes(c)} onChange={() => toggle(cats, c, setCats)} /> {CATEGORY_LABEL[c]}</label>)}</div>
         <div className="grid2"><label>Municipio / texto<input value={text} onChange={(e) => setText(e.target.value)} /></label><label>Precio máximo (€)<input inputMode="numeric" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value.replace(/[^\d]/g, ''))} /></label></div>
-        <div className="actions"><button className="btn ghost" onClick={() => { setOrigins([]); setCats([]); setText(''); setMaxPrice(''); setRadius(null); setPoly([]); setPolyOn(false); }}>Limpiar filtros</button><button className="btn ghost" disabled={!shown.length} onClick={() => download(`inmueblexus-activos-${new Date().toISOString().slice(0, 10)}.csv`, assetsCsv(shown), 'text/csv;charset=utf-8')}>Exportar CSV</button></div></section>
+        <div className="actions"><button className="btn ghost" onClick={() => { setOrigins([]); setCats([]); setText(''); setMaxPrice(''); setRadius(null); setPoly([]); setPolyOn(false); }}>Limpiar filtros</button><button className="btn ghost" disabled={!shown.length} onClick={() => download(`inmueblexus-activos-${new Date().toISOString().slice(0, 10)}.csv`, assetsCsv(shown), 'text/csv;charset=utf-8')}>Exportar CSV</button></div></Fold>
       {shown.length === 0 ? <Capybara variant="puja" message="Ningún inmueble de tu muestra cumple estos filtros. No se muestran datos que no existan en las fuentes conectadas." /> : shown.map(card)}
     </>}
 
     {sub === 'mapa' && <>
-      <section className="card"><h2>Mapa inmobiliario</h2>
+      <Fold id="radar-mapa" title="Mapa inmobiliario" defaultOpen>
         <div className="mapbar">{([['consulta', 'Consultar parcela'], ['radio', 'Radio'], ['poligono', 'Polígono']] as const).map(([k, l]) => <button key={k} className={`btn ${mode === k ? '' : 'ghost'}`} onClick={() => setMode(k)}>{l}</button>)}
           <label className="chk"><input type="checkbox" checked={aerial} onChange={(e) => setAerial(e.target.checked)} /> Satélite</label><label className="chk"><input type="checkbox" checked={heat} onChange={(e) => setHeat(e.target.checked)} /> Calor</label></div>
         {mode === 'radio' && <label>Radio: {radius?.meters ?? 300} m<input type="range" min={50} max={3000} step={50} value={radius?.meters ?? 300} onChange={(e) => setRadius((r) => (r ? { ...r, meters: Number(e.target.value) } : r))} /></label>}
@@ -147,21 +148,21 @@ export function RadarView({ saved, onOpen, onAnalyzeRc }: Props) {
         <RadarMap assets={shown} focus={focus} parcels={parcels} highlight={match?.refcat ? [match.refcat] : parcelInfo ? [parcelInfo.refcat] : []} mode={mode} polygon={poly} radius={radius} heat={heat} aerial={aerial} onPoint={onPoint} onAsset={(id) => { setSel(id); setSub('buscar'); }} />
         <p className="small">{LEGEND.map((l) => <span key={l.origin} style={{ marginRight: 8, whiteSpace: 'nowrap' }}><span style={{ display: 'inline-block', width: 9, height: 9, borderRadius: 9, background: ({ subasta_boe: '#7c3aed', banco: '#1d4ed8', sareb: '#b91c1c', fondo: '#0e7490', servicer: '#b45309', anuncio: '#475569', sin_verificar: '#94a3b8' } as Record<string, string>)[l.origin] }} /> {l.text}</span>)}</p>
         <p className="muted small">Los polígonos ámbar son <strong>parcelas catastrales</strong>: no son viviendas en venta. Los círculos son inmuebles de tu muestra. {shown.filter((a) => a.lat === null).length > 0 && `${shown.filter((a) => a.lat === null).length} no tienen coordenadas y no se dibujan.`}</p>
-      </section>
-      {match && <section className="card"><h2>Identificación catastral</h2>
+      </Fold>
+      {match && <Fold id="radar-ident" title="Identificación catastral" defaultOpen>
         <p><span className={`badge ${match.level === 'exact' ? 'official' : match.level === 'none' ? 'not_queried' : 'pending'}`}>{MATCH_LABEL[match.level]}</span> <span className="muted small">confianza {(match.confidence * 100).toFixed(0)} %</span></p>
         <ul>{match.reasons.map((r) => <li key={r} className="small">{r}</li>)}</ul>
         {match.refcat && <p><span className="val">{match.refcat}</span> <button className="btn" onClick={() => onAnalyzeRc(match.refcat!)}>Consultar y guardar expediente</button></p>}
         {match.level === 'ambiguous' && match.candidates.length > 0 && <><p className="small"><strong>Confirma la parcela:</strong></p><ul className="cands">{match.candidates.slice(0, 6).map((c) => <li key={c.refcat}><span className="val">{c.refcat}</span><span className="evid">{c.contains ? 'contiene el punto' : Number.isFinite(c.distanceM) ? `a ${c.distanceM.toFixed(0)} m` : 'indicada por el geocodificador'}</span><button className="linkbtn" onClick={() => { setMatch({ ...match, level: 'exact', refcat: c.refcat, confidence: 0.9, needsConfirmation: false, reasons: [...match.reasons, 'Confirmada manualmente por el usuario.'] }); setParcelInfo(parcels.find((x) => x.refcat === c.refcat) ?? null); }}>Confirmar esta</button></li>)}</ul></>}
-        {stamp && <p className="evid">Catastro INSPIRE · sello del servicio {stamp}</p>}</section>}
-      {parcelInfo && <section className="card"><h2>Parcela {parcelInfo.refcat}</h2><dl>
+        {stamp && <p className="evid">Catastro INSPIRE · sello del servicio {stamp}</p>}</Fold>}
+      {parcelInfo && <Fold id="radar-parcela" title={<>Parcela {parcelInfo.refcat}</>} defaultOpen><dl>
         <div className="frow"><dt>Superficie catastral</dt><dd>{parcelInfo.areaM2 !== null ? <><span className="val">{m2(parcelInfo.areaM2)}</span><span className="badge official">Fuente oficial</span></> : <span className="empty">No disponible</span>}</dd></div>
         <div className="frow"><dt>Superficie gráfica</dt><dd><span className="val">{m2(Math.round(parcelGraphicAreaM2(parcelInfo)))}</span><span className="evid">Calculada desde la geometría (no es la construida)</span></dd></div>
         <div className="frow"><dt>Vigente desde</dt><dd>{parcelInfo.beginLifespan?.slice(0, 10) ?? '—'}</dd></div></dl>
-        <div className="actions"><button className="btn ghost" disabled={busy} onClick={() => void neighbours(parcelInfo)}>Ver parcelas colindantes</button><button className="btn" onClick={() => onAnalyzeRc(parcelInfo.refcat)}>Consultar y guardar expediente</button></div></section>}
+        <div className="actions"><button className="btn ghost" disabled={busy} onClick={() => void neighbours(parcelInfo)}>Ver parcelas colindantes</button><button className="btn" onClick={() => onAnalyzeRc(parcelInfo.refcat)}>Consultar y guardar expediente</button></div></Fold>}
     </>}
 
-    {sub === 'stats' && <section className="card"><h2>MARKET INTELLIGENCE · {stats.scope}</h2>
+    {sub === 'stats' && <Fold id="radar-mercado" title={<>MARKET INTELLIGENCE · {stats.scope}</>} defaultOpen>
       <p className="alert info small"><strong>Cobertura:</strong> muestra de {stats.coverage.sampleSize} inmueble(s) ({stats.coverage.withPrice} con precio, {stats.coverage.withPriceAndArea} con precio y superficie). Fuentes: {stats.coverage.sources.join(', ') || 'ninguna'}. {stats.coverage.newest ? `Datos del ${fmtDate(stats.coverage.oldest!)} al ${fmtDate(stats.coverage.newest)}.` : ''} {stats.coverage.caveat}</p>
       <div className="grid2">{([['Registros', stats.counts.total], ['Con procedencia acreditada', stats.counts.bancarios], ['Subastas', stats.counts.subastas], ['Terrenos', stats.counts.terrenos], ['Viviendas', stats.counts.viviendas], ['Pendientes de verificar', stats.counts.pendientes]] as const).map(([l, v]) => <div key={l} className="card" style={{ padding: 8 }}><div className="muted small">{l}</div><strong style={{ fontSize: 18 }}>{v}</strong></div>)}</div>
       <dl><div className="frow"><dt>Precio anunciado</dt><dd>media {fmtN(stats.listedPrice.mean, eur)} · mediana {fmtN(stats.listedPrice.median, eur)} <span className="evid">n = {stats.listedPrice.n} (sin valores de subasta)</span></dd></div>
@@ -170,7 +171,7 @@ export function RadarView({ saved, onOpen, onAnalyzeRc }: Props) {
       <h3>Por tipo</h3>{bar(stats.byCategory)}<h3 style={{ marginTop: 8 }}>Por procedencia</h3>{bar(stats.byOrigin)}<h3 style={{ marginTop: 8 }}>Concentración por entidad (solo con evidencia)</h3>{bar(stats.bySeller)}
       <p className="muted small">El mapa de calor está en la pestaña Mapa (casilla «Calor»). No hay series históricas: la extensión no guarda precios en el tiempo.</p>
       <div className="actions"><button className="btn ghost" onClick={() => download(`inmueblexus-estadisticas-${new Date().toISOString().slice(0, 10)}.csv`, statsCsv(stats), 'text/csv;charset=utf-8')}>Exportar CSV</button>
-        <button className="btn" onClick={async () => { const id = await saveReport({ kind: 'stats', data: stats }); chrome.tabs.create({ url: chrome.runtime.getURL(`analysis.html?r=${id}`) }); }}>Informe PDF</button></div></section>}
+        <button className="btn" onClick={async () => { const id = await saveReport({ kind: 'stats', data: stats }); chrome.tabs.create({ url: chrome.runtime.getURL(`analysis.html?r=${id}`) }); }}>Informe PDF</button></div></Fold>}
   </>);
 }
 

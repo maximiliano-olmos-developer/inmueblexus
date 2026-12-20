@@ -22,3 +22,8 @@ export function UniverseGallery() {
     <p className="muted small">{FICTION_NOTE}</p>
   </div>;
 }
+
+/** Fondo del panel: la escena de la subasta detrás del contenido, con un velo para que el texto siga legible. Decorativo (aria-hidden), no recibe clics y no ocupa espacio. */
+export function UniverseBackdrop({ strong = false }: { strong?: boolean }) {
+  return <div className={`uni-bg${strong ? ' strong' : ''}`} aria-hidden="true" style={{ backgroundImage: `url(${sceneSrc('puja', 720)})` }} />;
+}

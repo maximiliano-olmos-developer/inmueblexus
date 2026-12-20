@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { eur, m2 } from './Fields';
 import { CASE_LABEL, ccaaOfProvince, defaultCase, LEGAL_STATUS_LABEL, nextSteps, rulesFor, viability, type LandCase, type LegalStatus } from '../core/landLaw';
 import { conversionCost, EMPTY_CONVERSION, EMPTY_FARM, farmAnalysis, type ConversionInput, type FarmInput } from '../core/landInvest';
@@ -7,6 +7,8 @@ import { analyze, OBJECTIVES, VERDICT_LABEL, type ObjectiveId } from '../core/ob
 import { citation, VERIFICATION_LABEL } from '../core/citations';
 import { townHallRequest } from '../core/townHallRequest';
 import type { PropertyRecord } from '../core/property';
+import { followCurrent } from '../core/listingSwitch';
+import { Fold } from './Fold';
 
 const KEY = 'land-inputs';
 interface Saved { objective?: ObjectiveId | null; wantsToLive: boolean; caseOverride: LandCase | null; conv: ConversionInput; farm: FarmInput }
@@ -21,13 +23,20 @@ function Num({ label, v, set, unit }: { label: string; v: number | null; set: (n
 }
 
 /** Pestaña «Suelo y ley»: ficha del anuncio, caso de suelo, comprobaciones legales con estado y calculadora de inversión. No da veredictos. */
-export function LandLawView({ items }: { items: PropertyRecord[] }) {
+export function LandLawView({ items, currentId }: { items: PropertyRecord[]; currentId?: string }) {
   const [selId, setSelId] = useState(items[0]?.id ?? '');
   const [store, setStore] = useState<Record<string, Saved>>({});
   const [ready, setReady] = useState(false);
   const [draft, setDraft] = useState<string | null>(null);
   useEffect(() => { void kvGet<Record<string, Saved>>(KEY).then((s) => { setStore(s ?? {}); setReady(true); }); }, []);
-  useEffect(() => { if (!items.find((p) => p.id === selId)) setSelId(items[0]?.id ?? ''); }, [items, selId]);
+  // Al cambiar de anuncio el expediente en curso cambia de id: la vista lo sigue sola y recalcula todo desde él.
+  useEffect(() => { setDraft(null); }, [selId]); // el borrador al ayuntamiento es de UN inmueble: nunca se arrastra al siguiente
+  const followed = useRef<string | null>(null);
+  useEffect(() => {
+    const next = followCurrent(items.map((p) => p.id), selId, currentId, followed.current);
+    if (currentId && items.some((p) => p.id === currentId)) followed.current = currentId;
+    if (next !== null) setSelId(next);
+  }, [items, selId, currentId]);
   const sel = items.find((p) => p.id === selId) ?? null;
   if (!items.length || !sel) return <section className="card"><h2>Suelo y ley</h2><p className="muted">Analiza o guarda un inmueble primero. Aquí verás en qué comunidad está, qué caso de suelo es (vivienda urbana, finca de explotación o finca para vivir), qué hay que comprobar y cuánto cuesta la operación con tus cifras.</p></section>;
   if (!ready) return <section className="card"><p className="muted">Cargando…</p></section>;
@@ -50,7 +59,7 @@ export function LandLawView({ items }: { items: PropertyRecord[] }) {
   const download = () => { if (!draft) return; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([draft], { type: 'text/plain;charset=utf-8' })); a.download = `solicitud-urbanistica-${sel.rc.value ?? sel.id.slice(0, 8)}.txt`; a.click(); URL.revokeObjectURL(a.href); };
 
   return <>
-    <section className="card"><h2>SUELO Y LEY</h2>
+    <Fold id="land-ficha" title="SUELO Y LEY" defaultOpen>
       <p className="alert warn small">Orientación, no asesoramiento jurídico. El urbanismo lo regula cada comunidad autónoma y lo concreta el ayuntamiento: ninguna comprobación sustituye la respuesta por escrito del ayuntamiento ni a un técnico o abogado.</p>
       <label>Inmueble<select value={selId} onChange={(e) => setSelId(e.target.value)}>{items.map((p) => <option key={p.id} value={p.id}>{nm(p)}</option>)}</select></label>
       <dl>
@@ -59,9 +68,9 @@ export function LandLawView({ items }: { items: PropertyRecord[] }) {
         <div className="frow"><dt>Comunidad autónoma</dt><dd>{ccaa ? <><span className="val">{ccaa.name}</span><span className="badge pending">Deducida de la provincia</span></> : <span className="empty">No reconocida: indícala tú al consultar el ayuntamiento</span>}</dd></div>
         {ccaa?.urbanismLaw && <div className="frow"><dt>Norma urbanística autonómica</dt><dd><span className="val">{ccaa.urbanismLaw}</span><span className="badge pending">SUPUESTO</span><span className="evid">Recordada, sin verificar y posiblemente modificada. Búscala en el boletín oficial de la comunidad.</span></dd></div>}
       </dl>
-    </section>
+    </Fold>
 
-    <section className="card"><h2>Datos del anuncio</h2>
+    <Fold id="land-anuncio" title="Datos del anuncio">
       <p className="muted">Los datos del anuncio se introducen en la pestaña Analizar y se usan aquí.</p>
       <dl>
         <div className="frow"><dt>Precio</dt><dd><span className={d.price.value === null ? 'empty' : 'val'}>{d.price.value === null ? 'Sin introducir' : eur(d.price.value)}</span></dd></div>
@@ -72,17 +81,17 @@ export function LandLawView({ items }: { items: PropertyRecord[] }) {
       </dl>
       {mismatch && <p className="alert warn small">La superficie declarada difiere más de un 10 % de la catastral.</p>}
       {sel.sigpac?.value && <p className="muted">SIGPAC (uso agrícola declarado, no acredita clasificación urbanística): {sel.sigpac.value.use ?? 'sin uso'}{sel.sigpac.value.areaHa ? ` · ${sel.sigpac.value.areaHa} ha` : ''}.</p>}
-    </section>
+    </Fold>
 
-    <section className="card"><h2>Caso de suelo</h2>
+    <Fold id="land-caso" title="Caso de suelo" defaultOpen>
       <label>¿Qué quieres hacer con la finca?<select value={cur.caseOverride ?? 'auto'} onChange={(e) => upd({ caseOverride: e.target.value === 'auto' ? null : (e.target.value as LandCase) })}>
         <option value="auto">Automático (según Catastro)</option>{(Object.keys(CASE_LABEL) as LandCase[]).map((c) => <option key={c} value={c}>{CASE_LABEL[c]}</option>)}</select></label>
       {sel.classification.value === 'rustico' && !cur.caseOverride && <label className="check"><input type="checkbox" checked={cur.wantsToLive} onChange={(e) => upd({ wantsToLive: e.target.checked })} /> Quiero vivir en ella (cambio a residencial)</label>}
       <p><strong>{CASE_LABEL[kase]}</strong></p>
       <p className={`alert ${via.level === 'incierta' ? 'warning' : 'info'} small`}>{via.text}</p>
-    </section>
+    </Fold>
 
-    <section className="card"><h2>¿Qué quieres hacer con este terreno?</h2>
+    <Fold id="land-objetivo" title="¿Qué quieres hacer con este terreno?" defaultOpen>
       <label>Objetivo<select value={cur.objective ?? ''} onChange={(e) => { setDraft(null); upd({ objective: (e.target.value || null) as ObjectiveId | null }); }}>
         <option value="">Elige uno…</option>{OBJECTIVES.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}</select></label>
       {ana && <>
@@ -102,19 +111,19 @@ export function LandLawView({ items }: { items: PropertyRecord[] }) {
           <textarea readOnly rows={14} value={draft} style={{ width: '100%' }} />
           <button className="btn ghost" onClick={() => void navigator.clipboard.writeText(draft)}>Copiar</button> <button className="btn ghost" onClick={download}>Descargar .txt</button></>}
       </>}
-    </section>
+    </Fold>
 
-    <section className="card"><h2>Qué hay que comprobar</h2>
+    <Fold id="land-comprobar" title="Qué hay que comprobar" defaultOpen>
       <ul className="cands">{rules.map((r) => <li key={r.id}><strong>{r.title}</strong> <span className={`badge ${BADGE[r.status]}`}>{LEGAL_STATUS_LABEL[r.status]}</span>
         <div className="muted">{r.text}</div><div className="evid">Fuente a consultar: {r.source}. {r.url ? <a href={r.url} target="_blank" rel="noopener noreferrer">Abrir</a> : 'Sin enlace: aún no se ha leído la norma.'}</div></li>)}</ul>
-    </section>
+    </Fold>
 
-    <section className="card"><h2>Siguientes pasos, por orden</h2>
+    <Fold id="land-pasos" title="Siguientes pasos, por orden">
       <ol>{steps.map((s) => <li key={s.id}>{s.label}</li>)}</ol>
-    </section>
+    </Fold>
 
     {kase === 'rustica_explotacion'
-      ? <section className="card"><h2>Rentabilidad de la explotación</h2>
+      ? <Fold id="land-explotacion" title="Rentabilidad de la explotación">
         <p className="muted">Cálculo simple con tus cifras (sin impuestos sobre la renta, sin amortización, sin financiación). Vacío = desconocido, no cero.</p>
         <div className="grid2">
           <Num key={key('fp')} label="Precio de compra" unit="€" v={cur.farm.price} set={setFarm('price')} /><Num key={key('ft')} label="Impuesto de compra" unit="%" v={cur.farm.taxPct} set={setFarm('taxPct')} />
@@ -128,8 +137,8 @@ export function LandLawView({ items }: { items: PropertyRecord[] }) {
           <div className="frow"><dt>Rentabilidad simple</dt><dd><span className="val">{farm.grossYield === null ? '—' : `${(farm.grossYield * 100).toFixed(1)} %`}</span></dd></div>
           <div className="frow"><dt>Recuperación</dt><dd><span className="val">{farm.paybackYears === null ? 'No se recupera con estas cifras' : `${farm.paybackYears} años`}</span></dd></div>
         </dl>}
-      </section>
-      : <section className="card"><h2>{kase === 'rustica_vivienda' ? 'Inversión: de rústico a vivienda' : 'Inversión total'}</h2>
+      </Fold>
+      : <Fold id="land-inversion" title={<>{kase === 'rustica_vivienda' ? 'Inversión: de rústico a vivienda' : 'Inversión total'}</>}>
         <p className="muted">Todas las cifras son tuyas: aquí no hay precios por defecto. Pide presupuesto a técnicos, constructores y compañías. Vacío = sin estimar.</p>
         <div className="grid2">
           <Num key={key('p')} label="Precio de compra" unit="€" v={cur.conv.price ?? d.price.value} set={setConv('price')} /><Num key={key('t')} label="Impuesto de compra (ITP o IVA+AJD)" unit="%" v={cur.conv.taxPct} set={setConv('taxPct')} />
@@ -144,6 +153,6 @@ export function LandLawView({ items }: { items: PropertyRecord[] }) {
         </dl>
         {!conv.complete && <p className="muted">Sin estimar: {conv.missing.join(', ')}. El total no es fiable hasta rellenarlo.</p>}
         {kase === 'rustica_vivienda' && <p className="alert warning small">Estas cifras solo tienen sentido si el ayuntamiento confirma por escrito que la vivienda es autorizable. Si no, el coste real puede ser el de una finca sin uso residencial.</p>}
-      </section>}
+      </Fold>}
   </>;
 }
