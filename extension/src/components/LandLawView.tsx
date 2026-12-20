@@ -3,11 +3,14 @@ import { eur, m2 } from './Fields';
 import { CASE_LABEL, ccaaOfProvince, defaultCase, LEGAL_STATUS_LABEL, nextSteps, rulesFor, viability, type LandCase, type LegalStatus } from '../core/landLaw';
 import { conversionCost, EMPTY_CONVERSION, EMPTY_FARM, farmAnalysis, type ConversionInput, type FarmInput } from '../core/landInvest';
 import { kvGet, kvSet } from '../core/storage';
+import { analyze, OBJECTIVES, VERDICT_LABEL, type ObjectiveId } from '../core/objectives';
+import { citation, VERIFICATION_LABEL } from '../core/citations';
+import { townHallRequest } from '../core/townHallRequest';
 import type { PropertyRecord } from '../core/property';
 
 const KEY = 'land-inputs';
-interface Saved { wantsToLive: boolean; caseOverride: LandCase | null; conv: ConversionInput; farm: FarmInput }
-const EMPTY: Saved = { wantsToLive: false, caseOverride: null, conv: EMPTY_CONVERSION, farm: EMPTY_FARM };
+interface Saved { objective?: ObjectiveId | null; wantsToLive: boolean; caseOverride: LandCase | null; conv: ConversionInput; farm: FarmInput }
+const EMPTY: Saved = { objective: null, wantsToLive: false, caseOverride: null, conv: EMPTY_CONVERSION, farm: EMPTY_FARM };
 const toNum = (s: string): number | null => { const t = s.trim().replace(',', '.'); if (!t) return null; const n = Number(t); return Number.isFinite(n) && n >= 0 ? n : null; };
 const BADGE: Record<LegalStatus, string> = { verificado: 'verified', supuesto: 'pending', desconocido: 'not_queried' };
 const nm = (p: PropertyRecord) => p.address.value ?? p.municipality.value ?? p.rc.value ?? p.id.slice(0, 8);
@@ -22,6 +25,7 @@ export function LandLawView({ items }: { items: PropertyRecord[] }) {
   const [selId, setSelId] = useState(items[0]?.id ?? '');
   const [store, setStore] = useState<Record<string, Saved>>({});
   const [ready, setReady] = useState(false);
+  const [draft, setDraft] = useState<string | null>(null);
   useEffect(() => { void kvGet<Record<string, Saved>>(KEY).then((s) => { setStore(s ?? {}); setReady(true); }); }, []);
   useEffect(() => { if (!items.find((p) => p.id === selId)) setSelId(items[0]?.id ?? ''); }, [items, selId]);
   const sel = items.find((p) => p.id === selId) ?? null;
@@ -40,6 +44,10 @@ export function LandLawView({ items }: { items: PropertyRecord[] }) {
   const setConv = (k: keyof ConversionInput) => (n: number | null) => upd({ conv: { ...cur.conv, [k]: n } });
   const setFarm = (k: keyof FarmInput) => (n: number | null) => upd({ farm: { ...cur.farm, [k]: n } });
   const key = (s: string) => `${sel.id}-${s}`;
+  const ana = cur.objective ? analyze({ objective: cur.objective, landCase: kase, ccaaName: ccaa?.name ?? null, municipality: sel.municipality.value }) : null;
+  const VC: Record<string, string> = { PERMITIDO: 'verified', PERMITIDO_CON_CONDICIONES: 'pending', REQUIERE_AUTORIZACION: 'pending', NO_PERMITIDO: 'unavailable', NO_DETERMINADO: 'not_queried' };
+  const makeDraft = () => ana && cur.objective && setDraft(townHallRequest({ municipality: sel.municipality.value, province: sel.province.value, rc: sel.rc.value, address: sel.address.value, objective: cur.objective, analysis: ana, date: new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }) }));
+  const download = () => { if (!draft) return; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([draft], { type: 'text/plain;charset=utf-8' })); a.download = `solicitud-urbanistica-${sel.rc.value ?? sel.id.slice(0, 8)}.txt`; a.click(); URL.revokeObjectURL(a.href); };
 
   return <>
     <section className="card"><h2>SUELO Y LEY</h2>
@@ -72,6 +80,28 @@ export function LandLawView({ items }: { items: PropertyRecord[] }) {
       {sel.classification.value === 'rustico' && !cur.caseOverride && <label className="check"><input type="checkbox" checked={cur.wantsToLive} onChange={(e) => upd({ wantsToLive: e.target.checked })} /> Quiero vivir en ella (cambio a residencial)</label>}
       <p><strong>{CASE_LABEL[kase]}</strong></p>
       <p className={`alert ${via.level === 'incierta' ? 'warning' : 'info'} small`}>{via.text}</p>
+    </section>
+
+    <section className="card"><h2>¿Qué quieres hacer con este terreno?</h2>
+      <label>Objetivo<select value={cur.objective ?? ''} onChange={(e) => { setDraft(null); upd({ objective: (e.target.value || null) as ObjectiveId | null }); }}>
+        <option value="">Elige uno…</option>{OBJECTIVES.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}</select></label>
+      {ana && <>
+        <dl>
+          <div className="frow"><dt>¿Se permite ese uso aquí?</dt><dd><span className="val">{VERDICT_LABEL[ana.use]}</span><span className={`badge ${VC[ana.use]}`}>{ana.use === 'NO_DETERMINADO' ? 'FALTA INFORMACIÓN' : 'CON CONDICIONES'}</span></dd></div>
+          <div className="frow"><dt>¿Hace falta autorización?</dt><dd><span className="val">{ana.authorization === 'requiere' ? 'Sí, licencia o título del ayuntamiento' : 'No determinado'}</span></dd></div>
+        </dl>
+        <p className="alert info small">Si falta información, la respuesta es «no determinado»: nunca se entiende como permiso. Que se necesite licencia no significa que se vaya a conceder. Lo decide el ayuntamiento.</p>
+        {ana.notes.map((n, i) => <p key={i} className="muted">{n}</p>)}
+        <h3>Documentos que debes pedir</h3><ul>{ana.documents.map((d) => <li key={d}>{d}</li>)}</ul>
+        <h3>Qué preguntar al ayuntamiento</h3><ul>{ana.questions.map((q) => <li key={q}>{q}</li>)}</ul>
+        {ana.citationIds.length > 0 && <><h3>Fundamento jurídico</h3><ul className="cands">{ana.citationIds.map((id) => { const c = citation(id); return c ? <li key={id}><strong>{c.title}</strong> <span className={`badge ${c.verification === 'verificado' ? 'verified' : c.verification === 'no_verificado' ? 'not_queried' : 'pending'}`}>{VERIFICATION_LABEL[c.verification]}</span>
+          <div className="muted">{c.issuer}. Publicada: {c.published ?? 'sin comprobar'}. Consultada: {c.consulted}. Ámbito: {c.scope}.</div><div className="muted">Comprobado: {c.checked}</div><div className="evid">Límites: {c.limits}</div>
+          {c.sources.map((s) => <div key={s.url} className="evid"><a href={s.url} target="_blank" rel="noopener noreferrer">{s.kind === 'oficial' ? 'Fuente oficial' : 'Fuente secundaria'}</a>{s.note ? `: ${s.note}` : ''}</div>)}</li> : null; })}</ul></>}
+        <button className="btn" onClick={makeDraft}>Preparar solicitud de información al ayuntamiento</button>
+        {draft && <><p className="alert warn small">Borrador para que lo revises y lo presentes tú. INMUEBLEXUS no lo presenta ni simula ninguna respuesta del ayuntamiento.</p>
+          <textarea readOnly rows={14} value={draft} style={{ width: '100%' }} />
+          <button className="btn ghost" onClick={() => void navigator.clipboard.writeText(draft)}>Copiar</button> <button className="btn ghost" onClick={download}>Descargar .txt</button></>}
+      </>}
     </section>
 
     <section className="card"><h2>Qué hay que comprobar</h2>

@@ -85,3 +85,9 @@
 - Calculadora rústico→residencial (compra, impuestos, obra, proyecto, licencias, acometidas, legalización, contingencia) y rentabilidad simple de explotación. Sin precios ni tasas por defecto: lo vacío queda como «sin estimar» y el total no se da hasta estar completo. Las ayudas solo cuentan si las introduce el usuario.
 - Reutiliza los datos del anuncio (precio, m², habitaciones, notas) y avisa si la superficie declarada difiere >10 % de la catastral.
 - Pendiente: leer cada norma en su fuente oficial y subir las reglas a «verificado» comunidad a comunidad; reglas autonómicas concretas (hoy solo hay marco estatal). Sin probar en Chrome real.
+
+## 0.8.3 (sin publicar, 20/12/2026)
+- Urban Intelligence, fase 1: «¿Qué quieres hacer con este terreno?» (12 objetivos, entre ellos tiny house con y sin ruedas, mobile home, prefabricada y caravana). Dos preguntas separadas: si el uso se permite y si hace falta autorización. Cinco veredictos; sin datos de planeamiento verificados el uso queda **NO DETERMINADO**, nunca permitido.
+- Registro de citas con estado, ámbito, fecha de consulta y límites. Verificadas esta sesión: Ley 4/2017 de Canarias (existencia, BOE-A-2017-10295, vigencia desde 1/9/2017; consta modificación posterior; artículos sin leer) y STS 1917/2024 (fallo en fuentes secundarias; caso de un camping; sin leer en CENDOJ). RDL 7/2015: no verificada.
+- Borrador de solicitud de información urbanística al ayuntamiento (copiar o descargar .txt). No se presenta ni simula respuesta; el solicitante rellena sus datos a mano.
+- Plan por fases en `documentation/urban-intelligence-plan.md`. 234 pruebas.
