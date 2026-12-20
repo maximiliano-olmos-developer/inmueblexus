@@ -77,3 +77,11 @@
 - Sin permisos nuevos ni `host_permissions`; `check-manifest.mjs` sin cambios.
 - Pruebas: `tests/portalLinks.test.ts` (enlaces https sin parámetros, ids y hosts únicos, ninguna entidad marcada como legible). Comprobado fuera del repo con una copia mínima del código; el panel completo NO está probado en Chrome real.
 
+
+## 0.8.2 (sin publicar, 20/12/2026)
+- Nueva pestaña «Suelo y ley» (`LandLawView`, `core/landLaw.ts`, `core/landInvest.ts`): separa tres casos, **vivienda urbana**, **finca rústica de explotación agraria** y **finca rústica para vivir** (cambio a residencial). Deduce la comunidad autónoma de la provincia del Catastro (52 provincias; si no la reconoce, no adivina).
+- Comprobaciones legales por caso, cada una con fuente a consultar y estado. **Todas están marcadas SUPUESTO**: escritas de memoria, sin URL ni fecha de comprobación, porque ninguna norma se ha leído aún en BOE ni en boletines autonómicos. La norma urbanística de cada comunidad se muestra también como SUPUESTO. Una prueba impide marcar una regla como verificada sin fuente.
+- Viabilidad: nunca devuelve «sí». Rústico para vivir = «incierta» hasta respuesta escrita del ayuntamiento. Pasos ordenados: nota simple, cédula/informe urbanístico, licencias, suministros, afecciones.
+- Calculadora rústico→residencial (compra, impuestos, obra, proyecto, licencias, acometidas, legalización, contingencia) y rentabilidad simple de explotación. Sin precios ni tasas por defecto: lo vacío queda como «sin estimar» y el total no se da hasta estar completo. Las ayudas solo cuentan si las introduce el usuario.
+- Reutiliza los datos del anuncio (precio, m², habitaciones, notas) y avisa si la superficie declarada difiere >10 % de la catastral.
+- Pendiente: leer cada norma en su fuente oficial y subir las reglas a «verificado» comunidad a comunidad; reglas autonómicas concretas (hoy solo hay marco estatal). Sin probar en Chrome real.

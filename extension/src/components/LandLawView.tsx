@@ -1,0 +1,119 @@
+import { useEffect, useState } from 'react';
+import { eur, m2 } from './Fields';
+import { CASE_LABEL, ccaaOfProvince, defaultCase, LEGAL_STATUS_LABEL, nextSteps, rulesFor, viability, type LandCase, type LegalStatus } from '../core/landLaw';
+import { conversionCost, EMPTY_CONVERSION, EMPTY_FARM, farmAnalysis, type ConversionInput, type FarmInput } from '../core/landInvest';
+import { kvGet, kvSet } from '../core/storage';
+import type { PropertyRecord } from '../core/property';
+
+const KEY = 'land-inputs';
+interface Saved { wantsToLive: boolean; caseOverride: LandCase | null; conv: ConversionInput; farm: FarmInput }
+const EMPTY: Saved = { wantsToLive: false, caseOverride: null, conv: EMPTY_CONVERSION, farm: EMPTY_FARM };
+const toNum = (s: string): number | null => { const t = s.trim().replace(',', '.'); if (!t) return null; const n = Number(t); return Number.isFinite(n) && n >= 0 ? n : null; };
+const BADGE: Record<LegalStatus, string> = { verificado: 'verified', supuesto: 'pending', desconocido: 'not_queried' };
+const nm = (p: PropertyRecord) => p.address.value ?? p.municipality.value ?? p.rc.value ?? p.id.slice(0, 8);
+
+function Num({ label, v, set, unit }: { label: string; v: number | null; set: (n: number | null) => void; unit: string }) {
+  const [t, setT] = useState(v === null ? '' : String(v));
+  return <label>{label} ({unit})<input inputMode="decimal" value={t} onChange={(e) => { setT(e.target.value); set(toNum(e.target.value)); }} /></label>;
+}
+
+/** Pestaña «Suelo y ley»: ficha del anuncio, caso de suelo, comprobaciones legales con estado y calculadora de inversión. No da veredictos. */
+export function LandLawView({ items }: { items: PropertyRecord[] }) {
+  const [selId, setSelId] = useState(items[0]?.id ?? '');
+  const [store, setStore] = useState<Record<string, Saved>>({});
+  const [ready, setReady] = useState(false);
+  useEffect(() => { void kvGet<Record<string, Saved>>(KEY).then((s) => { setStore(s ?? {}); setReady(true); }); }, []);
+  useEffect(() => { if (!items.find((p) => p.id === selId)) setSelId(items[0]?.id ?? ''); }, [items, selId]);
+  const sel = items.find((p) => p.id === selId) ?? null;
+  if (!items.length || !sel) return <section className="card"><h2>Suelo y ley</h2><p className="muted">Analiza o guarda un inmueble primero. Aquí verás en qué comunidad está, qué caso de suelo es (vivienda urbana, finca de explotación o finca para vivir), qué hay que comprobar y cuánto cuesta la operación con tus cifras.</p></section>;
+  if (!ready) return <section className="card"><p className="muted">Cargando…</p></section>;
+
+  const cur: Saved = store[sel.id] ?? EMPTY;
+  const upd = (patch: Partial<Saved>) => { const next = { ...store, [sel.id]: { ...cur, ...patch } }; setStore(next); void kvSet(KEY, next); };
+  const kase: LandCase = cur.caseOverride ?? defaultCase(sel.classification.value, cur.wantsToLive);
+  const ccaa = ccaaOfProvince(sel.province.value);
+  const via = viability(kase), rules = rulesFor(kase), steps = nextSteps(kase);
+  const d = sel.declared;
+  const catArea = sel.builtAreaM2.value, decArea = d.areaM2.value;
+  const mismatch = catArea && decArea && Math.abs(decArea - catArea) / catArea > 0.1;
+  const conv = conversionCost({ ...cur.conv, price: cur.conv.price ?? d.price.value }), farm = farmAnalysis(cur.farm);
+  const setConv = (k: keyof ConversionInput) => (n: number | null) => upd({ conv: { ...cur.conv, [k]: n } });
+  const setFarm = (k: keyof FarmInput) => (n: number | null) => upd({ farm: { ...cur.farm, [k]: n } });
+  const key = (s: string) => `${sel.id}-${s}`;
+
+  return <>
+    <section className="card"><h2>SUELO Y LEY</h2>
+      <p className="alert warn small">Orientación, no asesoramiento jurídico. El urbanismo lo regula cada comunidad autónoma y lo concreta el ayuntamiento: ninguna comprobación sustituye la respuesta por escrito del ayuntamiento ni a un técnico o abogado.</p>
+      <label>Inmueble<select value={selId} onChange={(e) => setSelId(e.target.value)}>{items.map((p) => <option key={p.id} value={p.id}>{nm(p)}</option>)}</select></label>
+      <dl>
+        <div className="frow"><dt>Clasificación catastral</dt><dd><span className="val">{sel.classification.value ?? 'No consultada'}</span></dd></div>
+        <div className="frow"><dt>Municipio / provincia</dt><dd><span className="val">{[sel.municipality.value, sel.province.value].filter(Boolean).join(' / ') || 'No consultado'}</span></dd></div>
+        <div className="frow"><dt>Comunidad autónoma</dt><dd>{ccaa ? <><span className="val">{ccaa.name}</span><span className="badge pending">Deducida de la provincia</span></> : <span className="empty">No reconocida: indícala tú al consultar el ayuntamiento</span>}</dd></div>
+        {ccaa?.urbanismLaw && <div className="frow"><dt>Norma urbanística autonómica</dt><dd><span className="val">{ccaa.urbanismLaw}</span><span className="badge pending">SUPUESTO</span><span className="evid">Recordada, sin verificar y posiblemente modificada. Búscala en el boletín oficial de la comunidad.</span></dd></div>}
+      </dl>
+    </section>
+
+    <section className="card"><h2>Datos del anuncio</h2>
+      <p className="muted">Los datos del anuncio se introducen en la pestaña Analizar y se usan aquí.</p>
+      <dl>
+        <div className="frow"><dt>Precio</dt><dd><span className={d.price.value === null ? 'empty' : 'val'}>{d.price.value === null ? 'Sin introducir' : eur(d.price.value)}</span></dd></div>
+        <div className="frow"><dt>Superficie declarada</dt><dd><span className={decArea ? 'val' : 'empty'}>{decArea ? m2(decArea) : 'Sin introducir'}</span></dd></div>
+        <div className="frow"><dt>Superficie catastral construida</dt><dd><span className={catArea ? 'val' : 'empty'}>{catArea ? m2(catArea) : 'No disponible'}</span></dd></div>
+        <div className="frow"><dt>Habitaciones</dt><dd><span className={d.rooms.value === null ? 'empty' : 'val'}>{d.rooms.value ?? 'Sin introducir'}</span></dd></div>
+        {d.notes.value && <div className="frow"><dt>Notas</dt><dd><span className="val">{d.notes.value}</span></dd></div>}
+      </dl>
+      {mismatch && <p className="alert warn small">La superficie declarada difiere más de un 10 % de la catastral.</p>}
+      {sel.sigpac?.value && <p className="muted">SIGPAC (uso agrícola declarado, no acredita clasificación urbanística): {sel.sigpac.value.use ?? 'sin uso'}{sel.sigpac.value.areaHa ? ` · ${sel.sigpac.value.areaHa} ha` : ''}.</p>}
+    </section>
+
+    <section className="card"><h2>Caso de suelo</h2>
+      <label>¿Qué quieres hacer con la finca?<select value={cur.caseOverride ?? 'auto'} onChange={(e) => upd({ caseOverride: e.target.value === 'auto' ? null : (e.target.value as LandCase) })}>
+        <option value="auto">Automático (según Catastro)</option>{(Object.keys(CASE_LABEL) as LandCase[]).map((c) => <option key={c} value={c}>{CASE_LABEL[c]}</option>)}</select></label>
+      {sel.classification.value === 'rustico' && !cur.caseOverride && <label className="check"><input type="checkbox" checked={cur.wantsToLive} onChange={(e) => upd({ wantsToLive: e.target.checked })} /> Quiero vivir en ella (cambio a residencial)</label>}
+      <p><strong>{CASE_LABEL[kase]}</strong></p>
+      <p className={`alert ${via.level === 'incierta' ? 'warning' : 'info'} small`}>{via.text}</p>
+    </section>
+
+    <section className="card"><h2>Qué hay que comprobar</h2>
+      <ul className="cands">{rules.map((r) => <li key={r.id}><strong>{r.title}</strong> <span className={`badge ${BADGE[r.status]}`}>{LEGAL_STATUS_LABEL[r.status]}</span>
+        <div className="muted">{r.text}</div><div className="evid">Fuente a consultar: {r.source}. {r.url ? <a href={r.url} target="_blank" rel="noopener noreferrer">Abrir</a> : 'Sin enlace: aún no se ha leído la norma.'}</div></li>)}</ul>
+    </section>
+
+    <section className="card"><h2>Siguientes pasos, por orden</h2>
+      <ol>{steps.map((s) => <li key={s.id}>{s.label}</li>)}</ol>
+    </section>
+
+    {kase === 'rustica_explotacion'
+      ? <section className="card"><h2>Rentabilidad de la explotación</h2>
+        <p className="muted">Cálculo simple con tus cifras (sin impuestos sobre la renta, sin amortización, sin financiación). Vacío = desconocido, no cero.</p>
+        <div className="grid2">
+          <Num key={key('fp')} label="Precio de compra" unit="€" v={cur.farm.price} set={setFarm('price')} /><Num key={key('ft')} label="Impuesto de compra" unit="%" v={cur.farm.taxPct} set={setFarm('taxPct')} />
+          <Num key={key('fc')} label="Gastos de cierre" unit="€" v={cur.farm.closing} set={setFarm('closing')} /><Num key={key('fi')} label="Inversión inicial (plantación, riego, maquinaria…)" unit="€" v={cur.farm.initialInvestment} set={setFarm('initialInvestment')} />
+          <Num key={key('fr')} label="Ingresos anuales de la actividad" unit="€/año" v={cur.farm.annualRevenue} set={setFarm('annualRevenue')} /><Num key={key('fg')} label="Gastos anuales de la actividad" unit="€/año" v={cur.farm.annualCosts} set={setFarm('annualCosts')} />
+          <Num key={key('fa')} label="Ayudas anuales (solo si las has comprobado)" unit="€/año" v={cur.farm.aidsPerYear} set={setFarm('aidsPerYear')} />
+        </div>
+        {farm.missing.length ? <p className="muted">Faltan: {farm.missing.join(', ')}.</p> : <dl>
+          <div className="frow"><dt>Inversión total</dt><dd><span className="val">{eur(farm.invested!)}</span></dd></div>
+          <div className="frow"><dt>Resultado anual</dt><dd><span className="val">{eur(farm.annualNet!)}</span></dd></div>
+          <div className="frow"><dt>Rentabilidad simple</dt><dd><span className="val">{farm.grossYield === null ? '—' : `${(farm.grossYield * 100).toFixed(1)} %`}</span></dd></div>
+          <div className="frow"><dt>Recuperación</dt><dd><span className="val">{farm.paybackYears === null ? 'No se recupera con estas cifras' : `${farm.paybackYears} años`}</span></dd></div>
+        </dl>}
+      </section>
+      : <section className="card"><h2>{kase === 'rustica_vivienda' ? 'Inversión: de rústico a vivienda' : 'Inversión total'}</h2>
+        <p className="muted">Todas las cifras son tuyas: aquí no hay precios por defecto. Pide presupuesto a técnicos, constructores y compañías. Vacío = sin estimar.</p>
+        <div className="grid2">
+          <Num key={key('p')} label="Precio de compra" unit="€" v={cur.conv.price ?? d.price.value} set={setConv('price')} /><Num key={key('t')} label="Impuesto de compra (ITP o IVA+AJD)" unit="%" v={cur.conv.taxPct} set={setConv('taxPct')} />
+          <Num key={key('n')} label="Notaría" unit="€" v={cur.conv.notary} set={setConv('notary')} /><Num key={key('r')} label="Registro" unit="€" v={cur.conv.registry} set={setConv('registry')} />
+          <Num key={key('g')} label="Gestoría" unit="€" v={cur.conv.gestoria} set={setConv('gestoria')} /><Num key={key('w')} label="Obra o reforma" unit="€" v={cur.conv.works} set={setConv('works')} />
+          <Num key={key('f')} label="Proyecto técnico y dirección" unit="€" v={cur.conv.fees} set={setConv('fees')} /><Num key={key('l')} label="Licencias y tasas" unit="€" v={cur.conv.licences} set={setConv('licences')} />
+          <Num key={key('u')} label="Acometidas y acceso" unit="€" v={cur.conv.utilities} set={setConv('utilities')} /><Num key={key('lg')} label="Legalización o regularización" unit="€" v={cur.conv.legalisation} set={setConv('legalisation')} />
+          <Num key={key('o')} label="Otros" unit="€" v={cur.conv.other} set={setConv('other')} /><Num key={key('c')} label="Contingencia sobre obra y trámites" unit="%" v={cur.conv.contingencyPct} set={setConv('contingencyPct')} />
+        </div>
+        <dl>
+          <div className="frow"><dt>{conv.complete ? 'Inversión total' : 'Suma de lo introducido'}</dt><dd><span className="val">{eur(conv.total ?? conv.known)}</span>{!conv.complete && <span className="badge pending">INCOMPLETA</span>}</dd></div>
+        </dl>
+        {!conv.complete && <p className="muted">Sin estimar: {conv.missing.join(', ')}. El total no es fiable hasta rellenarlo.</p>}
+        {kase === 'rustica_vivienda' && <p className="alert warning small">Estas cifras solo tienen sentido si el ayuntamiento confirma por escrito que la vivienda es autorizable. Si no, el coste real puede ser el de una finca sin uso residencial.</p>}
+      </section>}
+  </>;
+}
