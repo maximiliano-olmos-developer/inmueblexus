@@ -34,6 +34,15 @@ Antes de comprar um imóvel em Espanha deveria poder verificar o que diz o regis
 
 <img src="docs/assets/ui/section-pt-2.svg" alt="FUNÇÕES" width="100%">
 
+<!-- universo -->
+## 🦫 O universo INMUEBLEXUS
+
+<p align="center"><img src="extension/public/universo/reparto-960.webp" alt="Universo" width="720"></p>
+<p align="center"><img src="extension/public/universo/escena-portatil-720.webp" alt="Universo" width="350"> <img src="extension/public/universo/escena-puja-720.webp" alt="Universo" width="350"></p>
+
+<sub>Personagens fictícios. Não representam nenhuma pessoa ou entidade real.</sub>
+<!-- /universo -->
+
 ## ⚡ Funções
 
 <table>

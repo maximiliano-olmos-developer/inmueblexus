@@ -34,6 +34,15 @@
 
 <img src="docs/assets/ui/section-ru-2.svg" alt="ФУНКЦИИ" width="100%">
 
+<!-- universo -->
+## 🦫 Вселенная INMUEBLEXUS
+
+<p align="center"><img src="extension/public/universo/reparto-960.webp" alt="Вселенная" width="720"></p>
+<p align="center"><img src="extension/public/universo/escena-portatil-720.webp" alt="Вселенная" width="350"> <img src="extension/public/universo/escena-puja-720.webp" alt="Вселенная" width="350"></p>
+
+<sub>Вымышленные персонажи. Они не изображают реальных людей или организации.</sub>
+<!-- /universo -->
+
 ## ⚡ Функции
 
 <table>

@@ -34,6 +34,15 @@ Before you buy a property in Spain you should be able to check what the official
 
 <img src="docs/assets/ui/section-en-2.svg" alt="FEATURES" width="100%">
 
+<!-- universo -->
+## 🦫 The INMUEBLEXUS universe
+
+<p align="center"><img src="extension/public/universo/reparto-960.webp" alt="Universe" width="720"></p>
+<p align="center"><img src="extension/public/universo/escena-portatil-720.webp" alt="Universe" width="350"> <img src="extension/public/universo/escena-puja-720.webp" alt="Universe" width="350"></p>
+
+<sub>Fictional characters. They do not represent any real person or entity.</sub>
+<!-- /universo -->
+
 ## ⚡ Features
 
 <table>

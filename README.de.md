@@ -34,6 +34,15 @@ Bevor du in Spanien eine Immobilie kaufst, solltest du prüfen können, was das 
 
 <img src="docs/assets/ui/section-de-2.svg" alt="FUNKTIONEN" width="100%">
 
+<!-- universo -->
+## 🦫 Das INMUEBLEXUS-Universum
+
+<p align="center"><img src="extension/public/universo/reparto-960.webp" alt="Universum" width="720"></p>
+<p align="center"><img src="extension/public/universo/escena-portatil-720.webp" alt="Universum" width="350"> <img src="extension/public/universo/escena-puja-720.webp" alt="Universum" width="350"></p>
+
+<sub>Fiktive Figuren. Sie stellen keine reale Person oder Einrichtung dar.</sub>
+<!-- /universo -->
+
 ## ⚡ Funktionen
 
 <table>

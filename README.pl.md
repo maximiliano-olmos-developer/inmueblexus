@@ -34,6 +34,15 @@ Zanim kupisz nieruchomość w Hiszpanii, powinieneś móc sprawdzić, co mówi o
 
 <img src="docs/assets/ui/section-pl-2.svg" alt="FUNKCJE" width="100%">
 
+<!-- universo -->
+## 🦫 Uniwersum INMUEBLEXUS
+
+<p align="center"><img src="extension/public/universo/reparto-960.webp" alt="Uniwersum" width="720"></p>
+<p align="center"><img src="extension/public/universo/escena-portatil-720.webp" alt="Uniwersum" width="350"> <img src="extension/public/universo/escena-puja-720.webp" alt="Uniwersum" width="350"></p>
+
+<sub>Postacie fikcyjne. Nie przedstawiają żadnej prawdziwej osoby ani podmiotu.</sub>
+<!-- /universo -->
+
 ## ⚡ Funkcje
 
 <table>

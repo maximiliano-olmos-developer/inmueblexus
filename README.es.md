@@ -34,6 +34,15 @@ Antes de comprar un inmueble en España deberías poder comprobar qué dice el r
 
 <img src="docs/assets/ui/section-es-2.svg" alt="FUNCIONES" width="100%">
 
+<!-- universo -->
+## 🦫 El universo INMUEBLEXUS
+
+<p align="center"><img src="extension/public/universo/reparto-960.webp" alt="Universo" width="720"></p>
+<p align="center"><img src="extension/public/universo/escena-portatil-720.webp" alt="Universo" width="350"> <img src="extension/public/universo/escena-puja-720.webp" alt="Universo" width="350"></p>
+
+<sub>Personajes ficticios. No representan a ninguna persona ni entidad real.</sub>
+<!-- /universo -->
+
 ## ⚡ Funciones
 
 <table>
