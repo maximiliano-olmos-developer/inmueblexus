@@ -91,3 +91,9 @@
 - Registro de citas con estado, ámbito, fecha de consulta y límites. Verificadas esta sesión: Ley 4/2017 de Canarias (existencia, BOE-A-2017-10295, vigencia desde 1/9/2017; consta modificación posterior; artículos sin leer) y STS 1917/2024 (fallo en fuentes secundarias; caso de un camping; sin leer en CENDOJ). RDL 7/2015: no verificada.
 - Borrador de solicitud de información urbanística al ayuntamiento (copiar o descargar .txt). No se presenta ni simula respuesta; el solicitante rellena sus datos a mano.
 - Plan por fases en `documentation/urban-intelligence-plan.md`. 234 pruebas.
+
+## 0.8.4 (sin publicar, 20/12/2026; `version` 10.8.4, mayor que la 10.8.3 ya publicada)
+- Interfaz: la escena del universo pasa a ser fondo del panel (con velo de legibilidad) en lugar de una imagen en línea en Buscar.
+- Bloques plegables (`<details>/<summary>`) en Analizar, Buscar, Radar, Inversión, Suelo y ley y Fuentes. Solo los bloques esenciales abiertos; el estado se recuerda (`ui-folds`). Se controla por clic en el resumen, no por el evento `toggle`.
+- «Suelo y ley» sigue al expediente en curso al cambiar de anuncio y borra el borrador de solicitud al ayuntamiento del inmueble anterior.
+- Precio, superficie y habitaciones siguen sin rellenarse solos: faltan muestras reales de cada portal. 246 pruebas. SIN probar en Chrome real.
