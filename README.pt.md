@@ -1,11 +1,11 @@
 <!-- cabecera-universo -->
 <p align="center"><a href="https://maximiliano-olmos-developer.github.io/inmueblexus/universo.html"><img src="docs/img/marquee.webp" alt="INMUEBLEXUS" width="100%"></a></p>
 
-<h2 align="center">Verifica o terreno antes de comprar</h2>
+<h2 align="center">Não precisas de saber de cadastro para comprar bem</h2>
 
-<p align="center">Compara o anúncio com o Cadastro oficial de Espanha. Cada dado com fonte, data e estado.</p>
+<p align="center">O INMUEBLEXUS compara o anúncio com o Cadastro oficial de Espanha e diz-te, sem jargão, o que está verificado, o que é suposição e o que ainda não sabe.</p>
 
-<p align="center"><a href="https://chromewebstore.google.com/detail/gfejeikaelbmnpphjoabpbbecchfddcp"><b>Adicionar ao Chrome</b></a> &nbsp;·&nbsp; <a href="https://maximiliano-olmos-developer.github.io/inmueblexus/universo.html">Ver a página animada</a></p>
+<p align="center"><a href="https://chromewebstore.google.com/detail/gfejeikaelbmnpphjoabpbbecchfddcp"><b>Adicionar ao Chrome</b></a> &nbsp;·&nbsp; <a href="https://maximiliano-olmos-developer.github.io/inmueblexus/universo.html">Experimentar a página interativa</a></p>
 
 - Mapa da parcela sobre foto aérea
 - Solo e lei, com a norma citada

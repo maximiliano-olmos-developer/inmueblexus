@@ -1,11 +1,11 @@
 <!-- cabecera-universo -->
 <p align="center"><a href="https://maximiliano-olmos-developer.github.io/inmueblexus/universo.html"><img src="docs/img/marquee.webp" alt="INMUEBLEXUS" width="100%"></a></p>
 
-<h2 align="center">Sprawdź grunt przed zakupem</h2>
+<h2 align="center">Nie musisz znać katastru, żeby dobrze kupić</h2>
 
-<p align="center">Porównaj ogłoszenie z oficjalnym hiszpańskim katastrem. Każda dana ma źródło, datę i status.</p>
+<p align="center">INMUEBLEXUS porównuje ogłoszenie z oficjalnym hiszpańskim katastrem i prostym językiem mówi, co jest sprawdzone, co założone, a czego jeszcze nie wie.</p>
 
-<p align="center"><a href="https://chromewebstore.google.com/detail/gfejeikaelbmnpphjoabpbbecchfddcp"><b>Dodaj do Chrome</b></a> &nbsp;·&nbsp; <a href="https://maximiliano-olmos-developer.github.io/inmueblexus/universo.html">Zobacz animowaną stronę</a></p>
+<p align="center"><a href="https://chromewebstore.google.com/detail/gfejeikaelbmnpphjoabpbbecchfddcp"><b>Dodaj do Chrome</b></a> &nbsp;·&nbsp; <a href="https://maximiliano-olmos-developer.github.io/inmueblexus/universo.html">Wypróbuj stronę interaktywną</a></p>
 
 - Mapa działki na zdjęciu lotniczym
 - Grunt i prawo, z podaną normą

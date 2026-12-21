@@ -1,11 +1,11 @@
 <!-- cabecera-universo -->
 <p align="center"><a href="https://maximiliano-olmos-developer.github.io/inmueblexus/universo.html"><img src="docs/img/marquee.webp" alt="INMUEBLEXUS" width="100%"></a></p>
 
-<h2 align="center">Prüfe das Grundstück vor dem Kauf</h2>
+<h2 align="center">Du musst das Kataster nicht kennen, um gut zu kaufen</h2>
 
-<p align="center">Vergleiche die Anzeige mit dem offiziellen spanischen Kataster. Jede Angabe mit Quelle, Datum und Status.</p>
+<p align="center">INMUEBLEXUS gleicht die Anzeige mit dem offiziellen spanischen Kataster ab und sagt dir verständlich, was geprüft, was angenommen und was noch unbekannt ist.</p>
 
-<p align="center"><a href="https://chromewebstore.google.com/detail/gfejeikaelbmnpphjoabpbbecchfddcp"><b>Zu Chrome hinzufügen</b></a> &nbsp;·&nbsp; <a href="https://maximiliano-olmos-developer.github.io/inmueblexus/universo.html">Animierte Seite ansehen</a></p>
+<p align="center"><a href="https://chromewebstore.google.com/detail/gfejeikaelbmnpphjoabpbbecchfddcp"><b>Zu Chrome hinzufügen</b></a> &nbsp;·&nbsp; <a href="https://maximiliano-olmos-developer.github.io/inmueblexus/universo.html">Interaktive Seite ausprobieren</a></p>
 
 - Flurstückskarte auf Luftbild
 - Boden und Recht, mit zitierter Norm

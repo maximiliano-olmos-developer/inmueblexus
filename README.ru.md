@@ -1,11 +1,11 @@
 <!-- cabecera-universo -->
 <p align="center"><a href="https://maximiliano-olmos-developer.github.io/inmueblexus/universo.html"><img src="docs/img/marquee.webp" alt="INMUEBLEXUS" width="100%"></a></p>
 
-<h2 align="center">Проверьте участок до покупки</h2>
+<h2 align="center">Чтобы хорошо купить, не нужно разбираться в кадастре</h2>
 
-<p align="center">Сверьте объявление с официальным кадастром Испании. У каждого данного есть источник, дата и статус.</p>
+<p align="center">INMUEBLEXUS сверяет объявление с официальным кадастром Испании и простыми словами говорит, что проверено, что предположено и чего он пока не знает.</p>
 
-<p align="center"><a href="https://chromewebstore.google.com/detail/gfejeikaelbmnpphjoabpbbecchfddcp"><b>Добавить в Chrome</b></a> &nbsp;·&nbsp; <a href="https://maximiliano-olmos-developer.github.io/inmueblexus/universo.html">Смотреть анимированную страницу</a></p>
+<p align="center"><a href="https://chromewebstore.google.com/detail/gfejeikaelbmnpphjoabpbbecchfddcp"><b>Добавить в Chrome</b></a> &nbsp;·&nbsp; <a href="https://maximiliano-olmos-developer.github.io/inmueblexus/universo.html">Открыть интерактивную страницу</a></p>
 
 - Карта участка на аэрофотоснимке
 - Земля и закон, со ссылкой на норму

@@ -1,11 +1,11 @@
 <!-- cabecera-universo -->
 <p align="center"><a href="https://maximiliano-olmos-developer.github.io/inmueblexus/universo.html"><img src="docs/img/marquee.webp" alt="INMUEBLEXUS" width="100%"></a></p>
 
-<h2 align="center">购买前先核实土地</h2>
+<h2 align="center">买得好，不必先懂地籍</h2>
 
-<p align="center">将房源信息与西班牙官方地籍核对。每项数据都有来源、日期和状态。</p>
+<p align="center">INMUEBLEXUS 将房源信息与西班牙官方地籍核对，并用通俗的话告诉你：哪些已核实、哪些是假设、哪些尚不清楚。</p>
 
-<p align="center"><a href="https://chromewebstore.google.com/detail/gfejeikaelbmnpphjoabpbbecchfddcp"><b>添加到 Chrome</b></a> &nbsp;·&nbsp; <a href="https://maximiliano-olmos-developer.github.io/inmueblexus/universo.html">查看动画页面</a></p>
+<p align="center"><a href="https://chromewebstore.google.com/detail/gfejeikaelbmnpphjoabpbbecchfddcp"><b>添加到 Chrome</b></a> &nbsp;·&nbsp; <a href="https://maximiliano-olmos-developer.github.io/inmueblexus/universo.html">试试互动页面</a></p>
 
 - 航拍图上的地块地图
 - 土地与法律，注明所引规范

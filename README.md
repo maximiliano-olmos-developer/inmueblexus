@@ -1,15 +1,46 @@
 <!-- cabecera-universo -->
 <p align="center"><a href="https://maximiliano-olmos-developer.github.io/inmueblexus/universo.html"><img src="docs/img/marquee.webp" alt="INMUEBLEXUS" width="100%"></a></p>
 
-<h2 align="center">Check the land before you buy</h2>
+<h2 align="center">You don't need to know the Cadastre to buy well</h2>
 
-<p align="center">Compare the listing with the official Spanish Cadastre. Every data point shows its source, date and status.</p>
+<p align="center">INMUEBLEXUS compares the listing with the official Spanish Cadastre and tells you, in plain words, what is checked, what is assumed and what it doesn't know yet.</p>
 
-<p align="center"><a href="https://chromewebstore.google.com/detail/gfejeikaelbmnpphjoabpbbecchfddcp"><b>Add to Chrome</b></a> &nbsp;·&nbsp; <a href="https://maximiliano-olmos-developer.github.io/inmueblexus/universo.html">See the animated page</a></p>
+<p align="center"><a href="https://chromewebstore.google.com/detail/gfejeikaelbmnpphjoabpbbecchfddcp"><b>Add to Chrome</b></a> &nbsp;·&nbsp; <a href="https://maximiliano-olmos-developer.github.io/inmueblexus/universo.html">Try the interactive page</a></p>
 
 - Parcel map on aerial photo
 - Land and law, with the rule cited
 - Known, estimated and unknown costs kept apart
+
+<details>
+<summary><b>Does this sound familiar?</b></summary>
+
+- What papers should I look at? The listing doesn't say where to start.
+- Can I build there? Owning a plot is not the same as being allowed to build on it.
+- Is everything there? A listing shows photos and a price. Checking the official data is up to you.
+- What will it really cost? The listing price is not the total cost.
+
+</details>
+
+<details>
+<summary><b>Does it tell me whether I can build?</b></summary>
+
+No. It never says "allowed" without planning data. If it has none, it says "not determined" and helps you prepare the question for the town hall.
+
+</details>
+
+<details>
+<summary><b>Does it replace a lawyer or an architect?</b></summary>
+
+No. It helps you get to them knowing what to ask.
+
+</details>
+
+<details>
+<summary><b>What does it read from my browser?</b></summary>
+
+Only the listing you have open, and only if you give permission with a button. It does not crawl catalogues.
+
+</details>
 
 <table>
 <tr>

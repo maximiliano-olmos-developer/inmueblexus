@@ -1,15 +1,46 @@
 <!-- cabecera-universo -->
 <p align="center"><a href="https://maximiliano-olmos-developer.github.io/inmueblexus/universo.html"><img src="docs/img/marquee.webp" alt="INMUEBLEXUS" width="100%"></a></p>
 
-<h2 align="center">Comprueba el terreno antes de comprar</h2>
+<h2 align="center">No tienes por qué saber de catastro para comprar bien</h2>
 
-<p align="center">Contrasta el anuncio con el Catastro oficial. Cada dato con su fuente, su fecha y su estado.</p>
+<p align="center">INMUEBLEXUS contrasta el anuncio con el Catastro oficial y te dice, sin jerga, qué está comprobado, qué es una suposición y qué no sabe todavía.</p>
 
-<p align="center"><a href="https://chromewebstore.google.com/detail/gfejeikaelbmnpphjoabpbbecchfddcp"><b>Añadir a Chrome</b></a> &nbsp;·&nbsp; <a href="https://maximiliano-olmos-developer.github.io/inmueblexus/universo.html">Ver la página animada</a></p>
+<p align="center"><a href="https://chromewebstore.google.com/detail/gfejeikaelbmnpphjoabpbbecchfddcp"><b>Añadir a Chrome</b></a> &nbsp;·&nbsp; <a href="https://maximiliano-olmos-developer.github.io/inmueblexus/universo.html">Probar la página interactiva</a></p>
 
 - Mapa de la parcela sobre foto aérea
 - Suelo y ley, con la norma citada
 - Costes conocidos, estimados y desconocidos por separado
+
+<details>
+<summary><b>¿Te suena alguna de estas dudas?</b></summary>
+
+- ¿Qué papeles tengo que mirar? El anuncio no te explica por dónde empezar.
+- ¿Puedo construir ahí? Ser dueño de una parcela no es lo mismo que poder edificar en ella.
+- ¿Está todo lo que debería? Un anuncio enseña fotos y precio. Contrastar los datos oficiales te toca a ti.
+- ¿Cuánto cuesta de verdad? El precio del anuncio no es el coste total.
+
+</details>
+
+<details>
+<summary><b>¿Me dice si puedo construir?</b></summary>
+
+No. Nunca afirma «permitido» sin datos de planeamiento. Si no los tiene, dice «no determinado» y te ayuda a preparar la consulta al ayuntamiento.
+
+</details>
+
+<details>
+<summary><b>¿Sustituye a un abogado o a un arquitecto?</b></summary>
+
+No. Te ayuda a llegar a ellos sabiendo qué preguntar.
+
+</details>
+
+<details>
+<summary><b>¿Qué lee de mi navegador?</b></summary>
+
+Solo el anuncio que tienes abierto, y solo si le das permiso con un botón. No recorre catálogos.
+
+</details>
 
 <table>
 <tr>

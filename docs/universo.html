@@ -1,10 +1,11 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>INMUEBLEXUS: comprueba el terreno antes de comprar</title>
-<meta name="description" content="Contrasta el anuncio con el Catastro oficial. Cada dato con su fuente, su fecha y su estado. Extensión para Chrome.">
+<title>INMUEBLEXUS: compra sin saber de papeles, sin miedo</title>
+<meta name="description" content="No tienes por qué saber de catastro para comprar bien. INMUEBLEXUS contrasta el anuncio con el Catastro oficial y te dice, sin jerga, qué está comprobado y qué no. Extensión para Chrome.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
 <style>
 :root{--noche:#0a1736;--mar:#15407f;--cielo:#2a8bd8;--oro:#ffc928;--luz:#fff8e6;--pop:cubic-bezier(.3,1.5,.5,1)}
 *{box-sizing:border-box;margin:0}
@@ -49,6 +50,30 @@ h2{font-size:clamp(2rem,5vw,3.3rem);color:var(--oro);margin-bottom:1.2rem}
 .final .foto{max-width:680px;margin:2rem auto}
 .nota{font-size:.92rem;opacity:.85;text-align:center;padding:2vh 6vw 14vh}
 .barra{position:fixed;left:0;right:0;bottom:0;z-index:5;display:none;transform:translateY(110%);transition:transform .3s;padding:.7rem 1rem calc(.7rem + env(safe-area-inset-bottom,0px));background:rgba(10,23,54,.94);text-align:center}
+
+.dudas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:1.2rem;margin:1.6rem 0 2.4rem}
+.duda{background:rgba(255,255,255,.1);border-radius:22px;padding:1.4rem}
+.duda strong{display:block;font:800 1.35rem/1.15 "Baloo 2",system-ui,sans-serif;color:var(--oro);margin-bottom:.5rem}
+.promesa{font-size:1.25rem;max-width:52ch}
+.check{background:rgba(255,255,255,.08);border-radius:22px;padding:1.6rem;max-width:720px;margin-inline:auto}
+.check label{display:flex;gap:.8rem;align-items:flex-start;padding:.7rem 0;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.15)}
+.check input{width:1.4rem;height:1.4rem;margin-top:.2rem;accent-color:var(--oro);flex:none}
+.barra-p{height:12px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;margin:1.2rem 0 .6rem}
+.barra-p i{display:block;height:100%;width:0;background:var(--oro);transition:width .4s}
+.res{font-weight:800;font-size:1.2rem;min-height:3.2em}
+.tabs{display:flex;gap:.6rem;margin-bottom:1.2rem;flex-wrap:wrap}
+.tabs button{font:800 1.05rem "Baloo 2",system-ui,sans-serif;padding:.6em 1.3em;border-radius:99px;border:0;cursor:pointer;background:rgba(255,255,255,.14);color:var(--luz)}
+.tabs button[aria-selected=true]{background:var(--oro);color:#3b1f00}
+.ficha{background:var(--luz);color:#10213f;border-radius:22px;padding:1.4rem 1.6rem;max-width:720px}
+.ficha h3{font-size:1.5rem;margin-bottom:.6rem}
+.fila{display:flex;justify-content:space-between;gap:1rem;align-items:center;padding:.6rem 0;border-top:1px solid #d9d2bd}
+.chip{flex:none;font-weight:800;font-size:.85rem;padding:.2em .8em;border-radius:99px;border:2px solid currentColor}
+.ok{color:#0d6b3a}.sup{color:#8a5a00}.des{color:#8a1c1c}
+.js .panel[hidden]{display:none}
+.ej{font-size:.9rem;opacity:.8;margin-top:.8rem}
+details.faq{border-bottom:1px solid rgba(255,255,255,.2);padding:1rem 0;max-width:760px}
+details.faq summary{cursor:pointer;font:800 1.25rem "Baloo 2",system-ui,sans-serif;color:var(--luz)}
+details.faq p{margin-top:.6rem}
 @media (max-width:760px){.dos,.dos.inv{grid-template-columns:1fr;direction:ltr}.barra{display:block}.barra.on{transform:none}}
 @media (prefers-reduced-motion:reduce){
  html{scroll-behavior:auto}*{transition:none!important}
@@ -63,26 +88,32 @@ h2{font-size:clamp(2rem,5vw,3.3rem);color:var(--oro);margin-bottom:1.2rem}
   <img src="img/tablet-campo.webp" width="1402" height="1122" alt="INMUEBLEXUS, inteligencia inmobiliaria: el capibara con gafas y chaleco azul muestra en una tablet la parcela marcada sobre el mapa">
  </picture>
  <div class="wrap">
-  <h1>Comprueba el terreno antes de comprar</h1>
-  <p>Contrasta el anuncio con el Catastro oficial. Cada dato con su fuente, su fecha y su estado.</p>
+  <h1>No tienes por qué saber de catastro para comprar bien</h1>
+  <p>INMUEBLEXUS contrasta el anuncio con el Catastro oficial y te dice, sin jerga, qué está comprobado, qué es una suposición y qué no sabe todavía.</p>
   <div class="acciones">
    <a class="btn" href="https://chromewebstore.google.com/detail/gfejeikaelbmnpphjoabpbbecchfddcp">Añadir a Chrome</a>
-   <a class="btn ghost" href="#como">Ver cómo funciona</a>
+   <a class="btn ghost" href="#prueba">Haz la prueba</a>
   </div>
  </div>
 </header>
 
-<section class="claro">
- <div class="wrap dos">
-  <div>
-   <h2>Lo que el anuncio no te cuenta</h2>
-   <ul class="lista">
-    <li><strong>Ser dueño no es poder construir.</strong>El Catastro describe la parcela; lo que se puede hacer en ella lo fija el planeamiento.</li>
-    <li><strong>El urbanismo cambia según el municipio.</strong>La norma de una comunidad no vale en otra, y a veces tampoco en el pueblo de al lado.</li>
-    <li><strong>Un dato sin fuente es solo una opinión.</strong>Por eso aquí cada cifra dice de dónde viene y cuándo se consultó.</li>
-   </ul>
+<section class="claro" id="dolor">
+ <div class="wrap">
+  <h2>¿Te suena alguna de estas dudas?</h2>
+  <p class="promesa">Comprar una casa o un terreno es de las mayores decisiones de tu vida, y casi nadie te enseña a leer los papeles.</p>
+  <div class="dudas">
+   <div class="duda"><strong>¿Qué papeles tengo que mirar?</strong>Referencia catastral, nota simple, lo que diga el ayuntamiento… El anuncio no te explica por dónde empezar.</div>
+   <div class="duda"><strong>¿Puedo construir ahí?</strong>Ser dueño de una parcela no es lo mismo que poder edificar en ella.</div>
+   <div class="duda"><strong>¿Está todo lo que debería?</strong>Un anuncio enseña fotos y precio. Contrastar los datos oficiales te toca a ti.</div>
+   <div class="duda"><strong>¿Cuánto cuesta de verdad?</strong>El precio del anuncio no es el coste total de comprar.</div>
   </div>
-  <div class="foto"><img src="img/terreno-movil.webp" loading="lazy" alt="El capibara muestra en el móvil una parcela marcada sobre el mapa, en Lanzarote"></div>
+  <div class="dos">
+   <div>
+    <h2>INMUEBLEXUS te lo pone fácil</h2>
+    <p>Abres el anuncio, pulsas analizar y ves cada dato con su fuente, su fecha y su estado. Si algo no está comprobado, lo pone en claro, en lugar de dártelo por bueno.</p>
+   </div>
+   <div class="foto"><img src="img/terreno-movil.webp" loading="lazy" alt="El capibara muestra en el móvil una parcela marcada sobre el mapa, en Lanzarote"></div>
+  </div>
  </div>
 </section>
 
@@ -135,6 +166,59 @@ h2{font-size:clamp(2rem,5vw,3.3rem);color:var(--oro);margin-bottom:1.2rem}
  </div>
 </section>
 
+<section id="prueba">
+ <div class="wrap">
+  <h2>Haz la prueba: ¿qué sabes ya de ese terreno?</h2>
+  <p style="margin-bottom:1.2rem">Marca lo que sabes con seguridad del último anuncio que miraste.</p>
+  <div class="check" id="chk">
+   <label><input type="checkbox"> Sé cuál es su referencia catastral.</label>
+   <label><input type="checkbox"> Sé si el suelo es urbano o rústico.</label>
+   <label><input type="checkbox"> Sé qué se puede construir según el ayuntamiento.</label>
+   <label><input type="checkbox"> Sé qué gastos no están en el precio.</label>
+   <label><input type="checkbox"> Sé de dónde sale cada dato del anuncio.</label>
+   <div class="barra-p" aria-hidden="true"><i></i></div>
+   <p class="res" aria-live="polite">Marca lo que sabes y te cuento qué te falta.</p>
+   <a class="btn" href="https://chromewebstore.google.com/detail/gfejeikaelbmnpphjoabpbbecchfddcp">Añadir a Chrome</a>
+  </div>
+ </div>
+</section>
+
+<section class="claro">
+ <div class="wrap">
+  <h2>Lo que ves tú y lo que comprueba INMUEBLEXUS</h2>
+  <div class="tabs" role="tablist">
+   <button role="tab" id="t1" aria-selected="true" aria-controls="p1">Lo que dice el anuncio</button>
+   <button role="tab" id="t2" aria-selected="false" aria-controls="p2">Con INMUEBLEXUS</button>
+  </div>
+  <div class="ficha panel" id="p1" role="tabpanel" aria-labelledby="t1">
+   <h3>Parcela con vistas al volcán</h3>
+   <div class="fila"><span>Precio</span><span>El que pone el anuncio</span></div>
+   <div class="fila"><span>Superficie</span><span>La que pone el anuncio</span></div>
+   <div class="fila"><span>Documentación</span><span>«Consultar»</span></div>
+   <p class="ej">Ejemplo ilustrativo. No es una parcela real.</p>
+  </div>
+  <div class="ficha panel" id="p2" role="tabpanel" aria-labelledby="t2">
+   <h3>Parcela con vistas al volcán</h3>
+   <div class="fila"><span>Referencia catastral</span><span class="chip ok">Verificado</span></div>
+   <div class="fila"><span>Superficie según Catastro</span><span class="chip ok">Verificado</span></div>
+   <div class="fila"><span>Tipo de suelo</span><span class="chip sup">Supuesto</span></div>
+   <div class="fila"><span>Qué se puede construir</span><span class="chip des">No determinado</span></div>
+   <div class="fila"><span>Costes</span><span class="chip sup">Conocidos y estimados, por separado</span></div>
+   <p class="ej">Ejemplo ilustrativo. Cada dato real muestra su fuente y la fecha de consulta.</p>
+  </div>
+ </div>
+</section>
+
+<section>
+ <div class="wrap">
+  <h2>Preguntas que se hace todo el mundo</h2>
+  <details class="faq"><summary>¿Me dice si puedo construir?</summary><p>No afirma «permitido» cuando no hay datos de planeamiento. Si no los tiene, te dice «no determinado» y te ayuda a preparar la consulta al ayuntamiento.</p></details>
+  <details class="faq"><summary>¿Sustituye a un abogado o a un arquitecto?</summary><p>No. Te ayuda a llegar a ellos sabiendo qué preguntar.</p></details>
+  <details class="faq"><summary>¿Qué lee de mi navegador?</summary><p>Solo el anuncio que tienes abierto, y solo si le das permiso con un botón. No recorre catálogos.</p></details>
+  <details class="faq"><summary>¿Dónde funciona?</summary><p>Empieza por Canarias. Cada comunidad tiene su propia norma, así que se añaden una a una.</p></details>
+ </div>
+</section>
+
 <section class="claro final">
  <div class="wrap">
   <h2>Compra sin sorpresas</h2>
@@ -147,6 +231,19 @@ h2{font-size:clamp(2rem,5vw,3.3rem);color:var(--oro);margin-bottom:1.2rem}
 <p class="nota">Los personajes son ficticios y no representan a ninguna persona ni entidad real.<br>INMUEBLEXUS contrasta datos oficiales y no sustituye el asesoramiento jurídico ni urbanístico.</p>
 <div class="barra"><a class="btn" href="https://chromewebstore.google.com/detail/gfejeikaelbmnpphjoabpbbecchfddcp">Añadir a Chrome</a></div>
 
+<script>
+(function(){
+ var c=document.getElementById('chk');if(c){
+  var bx=c.querySelectorAll('input'),bar=c.querySelector('.barra-p i'),r=c.querySelector('.res');
+  function u(){var n=0;bx.forEach(function(x){if(x.checked)n++});var f=bx.length-n;
+   bar.style.width=(n/bx.length*100)+'%';
+   r.textContent=n==0?'Marca lo que sabes y te cuento qué te falta.':f==0?'Lo tienes claro. Aun así, contrástalo con datos oficiales antes de pagar.':'Te quedan '+f+(f==1?' pregunta':' preguntas')+' sin respuesta. Son justo las que INMUEBLEXUS te ayuda a responder.'}
+  bx.forEach(function(x){x.addEventListener('change',u)});}
+ var t=document.querySelectorAll('.tabs [role=tab]');
+ function sel(i){t.forEach(function(b,k){var on=k==i;b.setAttribute('aria-selected',on);document.getElementById(b.getAttribute('aria-controls')).hidden=!on})}
+ if(t.length){t.forEach(function(b,k){b.addEventListener('click',function(){sel(k)})});sel(0)}
+})();
+</script>
 <script>
 (function(){
  var a=document.querySelector('.hero .acciones'),b=document.querySelector('.barra');
