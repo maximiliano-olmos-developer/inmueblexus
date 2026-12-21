@@ -97,3 +97,6 @@
 - Bloques plegables (`<details>/<summary>`) en Analizar, Buscar, Radar, Inversión, Suelo y ley y Fuentes. Solo los bloques esenciales abiertos; el estado se recuerda (`ui-folds`). Se controla por clic en el resumen, no por el evento `toggle`.
 - «Suelo y ley» sigue al expediente en curso al cambiar de anuncio y borra el borrador de solicitud al ayuntamiento del inmueble anterior.
 - Precio, superficie y habitaciones siguen sin rellenarse solos: faltan muestras reales de cada portal. 246 pruebas. SIN probar en Chrome real.
+
+## 0.8.5 (sin publicar, 21/12/2026; `version` 10.8.5, mayor que la 10.8.4 ya publicada)
+- Sin cambios de código respecto a 0.8.4. Versión de tienda reconstruida desde el commit de GitHub porque en la consola ya constaba una 10.8.4 subida antes y no se pudo asegurar que fuera el mismo paquete.
