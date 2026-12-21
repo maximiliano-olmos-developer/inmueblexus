@@ -1,20 +1,21 @@
 <!-- cabecera-universo -->
 <p align="center"><a href="https://maximiliano-olmos-developer.github.io/inmueblexus/universo.html"><img src="docs/img/marquee.webp" alt="INMUEBLEXUS" width="100%"></a></p>
 
-<h3 align="center">Analizuj, decyduj, kupuj bez niespodzianek</h3>
+<h2 align="center">Sprawdź grunt przed zakupem</h2>
 
-<p align="center"><a href="https://maximiliano-olmos-developer.github.io/inmueblexus/universo.html"><b>▶ Zobacz animowany wszechświat</b></a></p>
+<p align="center">Porównaj ogłoszenie z oficjalnym hiszpańskim katastrem. Każda dana ma źródło, datę i status.</p>
+
+<p align="center"><a href="https://chromewebstore.google.com/detail/gfejeikaelbmnpphjoabpbbecchfddcp"><b>Dodaj do Chrome</b></a> &nbsp;·&nbsp; <a href="https://maximiliano-olmos-developer.github.io/inmueblexus/universo.html">Zobacz animowaną stronę</a></p>
+
+- Mapa działki na zdjęciu lotniczym
+- Grunt i prawo, z podaną normą
+- Koszty znane, szacowane i nieznane osobno
 
 <table>
 <tr>
 <td width="33%"><img src="docs/img/terreno-movil.webp" alt="INMUEBLEXUS"></td>
 <td width="33%"><img src="docs/img/subasta-ancho.webp" alt="INMUEBLEXUS"></td>
 <td width="33%"><img src="docs/img/tablet-campo.webp" alt="INMUEBLEXUS"></td>
-</tr>
-<tr>
-<td><img src="docs/img/capibara-llave.webp" alt="INMUEBLEXUS"></td>
-<td><img src="docs/img/ficha-reparto.webp" alt="INMUEBLEXUS"></td>
-<td><img src="docs/img/mapa-en-venta.webp" alt="INMUEBLEXUS"></td>
 </tr>
 </table>
 <!-- /cabecera-universo -->

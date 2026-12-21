@@ -1,20 +1,21 @@
 <!-- cabecera-universo -->
 <p align="center"><a href="https://maximiliano-olmos-developer.github.io/inmueblexus/universo.html"><img src="docs/img/marquee.webp" alt="INMUEBLEXUS" width="100%"></a></p>
 
-<h3 align="center">Analisa, decide, compra sem surpresas</h3>
+<h2 align="center">Verifica o terreno antes de comprar</h2>
 
-<p align="center"><a href="https://maximiliano-olmos-developer.github.io/inmueblexus/universo.html"><b>▶ Ver o universo animado</b></a></p>
+<p align="center">Compara o anúncio com o Cadastro oficial de Espanha. Cada dado com fonte, data e estado.</p>
+
+<p align="center"><a href="https://chromewebstore.google.com/detail/gfejeikaelbmnpphjoabpbbecchfddcp"><b>Adicionar ao Chrome</b></a> &nbsp;·&nbsp; <a href="https://maximiliano-olmos-developer.github.io/inmueblexus/universo.html">Ver a página animada</a></p>
+
+- Mapa da parcela sobre foto aérea
+- Solo e lei, com a norma citada
+- Custos conhecidos, estimados e desconhecidos em separado
 
 <table>
 <tr>
 <td width="33%"><img src="docs/img/terreno-movil.webp" alt="INMUEBLEXUS"></td>
 <td width="33%"><img src="docs/img/subasta-ancho.webp" alt="INMUEBLEXUS"></td>
 <td width="33%"><img src="docs/img/tablet-campo.webp" alt="INMUEBLEXUS"></td>
-</tr>
-<tr>
-<td><img src="docs/img/capibara-llave.webp" alt="INMUEBLEXUS"></td>
-<td><img src="docs/img/ficha-reparto.webp" alt="INMUEBLEXUS"></td>
-<td><img src="docs/img/mapa-en-venta.webp" alt="INMUEBLEXUS"></td>
 </tr>
 </table>
 <!-- /cabecera-universo -->

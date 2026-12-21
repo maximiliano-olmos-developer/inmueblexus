@@ -1,20 +1,21 @@
 <!-- cabecera-universo -->
 <p align="center"><a href="https://maximiliano-olmos-developer.github.io/inmueblexus/universo.html"><img src="docs/img/marquee.webp" alt="INMUEBLEXUS" width="100%"></a></p>
 
-<h3 align="center">分析、决定、放心购买</h3>
+<h2 align="center">购买前先核实土地</h2>
 
-<p align="center"><a href="https://maximiliano-olmos-developer.github.io/inmueblexus/universo.html"><b>▶ 查看动画宇宙</b></a></p>
+<p align="center">将房源信息与西班牙官方地籍核对。每项数据都有来源、日期和状态。</p>
+
+<p align="center"><a href="https://chromewebstore.google.com/detail/gfejeikaelbmnpphjoabpbbecchfddcp"><b>添加到 Chrome</b></a> &nbsp;·&nbsp; <a href="https://maximiliano-olmos-developer.github.io/inmueblexus/universo.html">查看动画页面</a></p>
+
+- 航拍图上的地块地图
+- 土地与法律，注明所引规范
+- 已知、估算和未知成本分开列示
 
 <table>
 <tr>
 <td width="33%"><img src="docs/img/terreno-movil.webp" alt="INMUEBLEXUS"></td>
 <td width="33%"><img src="docs/img/subasta-ancho.webp" alt="INMUEBLEXUS"></td>
 <td width="33%"><img src="docs/img/tablet-campo.webp" alt="INMUEBLEXUS"></td>
-</tr>
-<tr>
-<td><img src="docs/img/capibara-llave.webp" alt="INMUEBLEXUS"></td>
-<td><img src="docs/img/ficha-reparto.webp" alt="INMUEBLEXUS"></td>
-<td><img src="docs/img/mapa-en-venta.webp" alt="INMUEBLEXUS"></td>
 </tr>
 </table>
 <!-- /cabecera-universo -->

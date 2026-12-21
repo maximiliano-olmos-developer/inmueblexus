@@ -1,149 +1,157 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>El universo de INMUEBLEXUS</title>
-<meta name="description" content="Un capibara, una sala de subastas y cerdos con paleta: la historia de INMUEBLEXUS. Personajes ficticios.">
+<title>INMUEBLEXUS: comprueba el terreno antes de comprar</title>
+<meta name="description" content="Contrasta el anuncio con el Catastro oficial. Cada dato con su fuente, su fecha y su estado. Extensión para Chrome.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--noche:#0a1736;--mar:#15407f;--cielo:#2a8bd8;--oro:#ffc928;--luz:#fff8e6;--tinta:#10213f;--pop:cubic-bezier(.3,1.5,.5,1)}
+:root{--noche:#0a1736;--mar:#15407f;--cielo:#2a8bd8;--oro:#ffc928;--luz:#fff8e6;--pop:cubic-bezier(.3,1.5,.5,1)}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth}
 body{font:1.1rem/1.6 Nunito,system-ui,sans-serif;background:var(--noche);color:var(--luz)}
 h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;font-weight:800}
 img{display:block;max-width:100%;height:auto}
 .wrap{width:min(1100px,92vw);margin-inline:auto}
-.hero{position:relative;min-height:92vh;display:grid;align-items:end;overflow:hidden;background:var(--mar)}
-.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--noche) 4%,rgba(10,23,54,.15) 55%,rgba(10,23,54,0))}
-.hero .wrap{position:relative;z-index:1;padding:0 0 9vh}
-.hero h1{font-size:clamp(2.6rem,8vw,6rem);text-shadow:0 4px 24px rgba(0,0,0,.45)}
-.hero p{max-width:34ch;font-size:1.3rem;margin-top:1rem}
-.btn{display:inline-block;margin-top:1.6rem;padding:.75em 1.5em;border-radius:99px;background:var(--oro);color:#3b1f00;font-weight:700;text-decoration:none;transition:transform .3s var(--pop)}
-.btn:hover{transform:scale(1.06)}
 :focus-visible{outline:3px solid var(--oro);outline-offset:3px}
-section{padding:12vh 0}
-.cap{display:grid;grid-template-columns:1fr 1fr;gap:5vw;align-items:center}
-.cap.inv{direction:rtl}.cap.inv>*{direction:ltr}
-.cap h2{font-size:clamp(2rem,5vw,3.4rem);margin-bottom:1rem;color:var(--oro)}
-.cap p{max-width:46ch}
+.btn{display:inline-block;padding:.8em 1.6em;border-radius:99px;background:var(--oro);color:#3b1f00;font-weight:800;text-decoration:none;transition:transform .3s var(--pop)}
+.btn:hover{transform:scale(1.06)}
+.btn.ghost{background:transparent;color:var(--luz);box-shadow:inset 0 0 0 2px var(--luz)}
+.acciones{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.6rem}
+.hero{background:var(--noche)}
+.hero picture,.hero picture img{display:block;width:100%}
+.hero picture img{height:auto}
+.hero .wrap{padding:2.4rem 0 7vh}
+.hero h1{font-size:clamp(2.2rem,6vw,4.4rem);max-width:18ch}
+.hero p{max-width:44ch;font-size:1.25rem;margin-top:1rem}
+section{padding:11vh 0}
+h2{font-size:clamp(2rem,5vw,3.3rem);color:var(--oro);margin-bottom:1.2rem}
+.claro{background:linear-gradient(180deg,var(--noche),var(--mar) 45%,var(--cielo))}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:5vw;align-items:center}
+.dos.inv{direction:rtl}.dos.inv>*{direction:ltr}
 .foto{border-radius:28px;box-shadow:0 24px 60px rgba(0,0,0,.5);overflow:hidden;background:#fff}
-.claro{background:linear-gradient(180deg,var(--noche),var(--mar) 40%,var(--cielo))}
+.lista{display:grid;gap:1.2rem;list-style:none;padding:0;margin-top:1rem}
+.lista strong{display:block;font-family:"Baloo 2",system-ui,sans-serif;font-size:1.35rem;color:var(--luz)}
+.lista li{padding-left:1.1rem;border-left:4px solid var(--oro)}
+.pasos{counter-reset:p;display:grid;gap:1.4rem;list-style:none;padding:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.pasos li{counter-increment:p;background:rgba(255,255,255,.08);border-radius:22px;padding:1.5rem}
+.pasos li::before{content:counter(p);display:grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:50%;background:var(--oro);color:#3b1f00;font:800 1.2rem "Baloo 2",sans-serif;margin-bottom:.8rem}
+.pasos strong{font-family:"Baloo 2",sans-serif;font-size:1.3rem;display:block}
 .stage{height:260vh;position:relative}
 .sticky{position:sticky;top:0;height:100vh;display:grid;place-items:center;padding:3vh 0}
 .pair{position:relative;height:min(94vh,calc(92vw*1.78));aspect-ratio:9/16;border-radius:28px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 .pair img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pair .b{opacity:var(--p,0)}
-.cuento{position:absolute;left:50%;bottom:7vh;translate:-50% 0;width:min(86vw,30rem);padding:.9rem 1.2rem;border-radius:18px;background:rgba(10,23,54,.82);text-align:center;font-weight:700}
-.cuento .t2{display:none}
-.stage[data-fin="1"] .t1{display:none}.stage[data-fin="1"] .t2{display:block}
-.rejilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:1.4rem}
-.rejilla .foto:nth-child(odd){rotate:-1deg}.rejilla .foto:nth-child(even){rotate:1deg}
-.nota{font-size:.95rem;opacity:.85;text-align:center;padding:6vh 6vw 10vh}
-@media (max-width:760px){.cap,.cap.inv{grid-template-columns:1fr;direction:ltr}}
+.titular{padding:11vh 0 4vh;text-align:center}
+.titular h2{max-width:20ch;margin-inline:auto}
+.limites{background:rgba(255,255,255,.08);border-radius:22px;padding:1.6rem 1.8rem;max-width:62ch}
+.final{text-align:center}
+.final .foto{max-width:680px;margin:2rem auto}
+.nota{font-size:.92rem;opacity:.85;text-align:center;padding:2vh 6vw 14vh}
+.barra{position:fixed;left:0;right:0;bottom:0;z-index:5;display:none;transform:translateY(110%);transition:transform .3s;padding:.7rem 1rem calc(.7rem + env(safe-area-inset-bottom,0px));background:rgba(10,23,54,.94);text-align:center}
+@media (max-width:760px){.dos,.dos.inv{grid-template-columns:1fr;direction:ltr}.barra{display:block}.barra.on{transform:none}}
 @media (prefers-reduced-motion:reduce){
  html{scroll-behavior:auto}*{transition:none!important}
- .stage{height:auto}.sticky{position:static;height:auto;display:grid;gap:1rem}
+ .stage{height:auto}.sticky{position:static;height:auto}
  .pair{height:auto;aspect-ratio:auto;display:grid;gap:1rem;box-shadow:none;border-radius:0;overflow:visible}
- .pair img{position:static;border-radius:18px}.pair .b{opacity:1}
- .cuento{position:static;translate:none;width:auto}.cuento .t2{display:block}
- .rejilla .foto{rotate:0deg}}
+ .pair img{position:static;border-radius:18px}.pair .b{opacity:1}}
 </style></head>
 <body>
-
 <header class="hero">
- <img src="img/marquee.webp" alt="El capibara de INMUEBLEXUS con gafas y chaleco azul, pulgar arriba, junto a una casa blanca y un volcán" width="1400" height="560">
+ <picture>
+  <source media="(min-width:761px)" srcset="img/marquee.webp" width="1400" height="560">
+  <img src="img/tablet-campo.webp" width="1402" height="1122" alt="INMUEBLEXUS, inteligencia inmobiliaria: el capibara con gafas y chaleco azul muestra en una tablet la parcela marcada sobre el mapa">
+ </picture>
  <div class="wrap">
-  <h1>Analiza, decide,<br>compra sin sorpresas</h1>
-  <p>Un capibara con chaleco azul entra en la sala de subastas con una idea: mirar los datos antes de levantar la paleta.</p>
-  <a class="btn" href="#sala">Empezar la historia</a>
+  <h1>Comprueba el terreno antes de comprar</h1>
+  <p>Contrasta el anuncio con el Catastro oficial. Cada dato con su fuente, su fecha y su estado.</p>
+  <div class="acciones">
+   <a class="btn" href="https://chromewebstore.google.com/detail/gfejeikaelbmnpphjoabpbbecchfddcp">Añadir a Chrome</a>
+   <a class="btn ghost" href="#como">Ver cómo funciona</a>
+  </div>
  </div>
 </header>
 
 <section class="claro">
- <div class="wrap cap">
+ <div class="wrap dos">
   <div>
-   <h2>Un capibara muy tranquilo</h2>
-   <p>Mientras todos corren, él comprueba. Catastro, fuentes oficiales, fecha y estado de cada dato. Su truco es no tener prisa.</p>
+   <h2>Lo que el anuncio no te cuenta</h2>
+   <ul class="lista">
+    <li><strong>Ser dueño no es poder construir.</strong>El Catastro describe la parcela; lo que se puede hacer en ella lo fija el planeamiento.</li>
+    <li><strong>El urbanismo cambia según el municipio.</strong>La norma de una comunidad no vale en otra, y a veces tampoco en el pueblo de al lado.</li>
+    <li><strong>Un dato sin fuente es solo una opinión.</strong>Por eso aquí cada cifra dice de dónde viene y cuándo se consultó.</li>
+   </ul>
   </div>
-  <div class="foto"><img src="img/capibara-llave.webp" loading="lazy" alt="El capibara sentado con una llave en forma de casa y el nombre INMUEBLEXUS"></div>
+  <div class="foto"><img src="img/terreno-movil.webp" loading="lazy" alt="El capibara muestra en el móvil una parcela marcada sobre el mapa, en Lanzarote"></div>
  </div>
- <div class="wrap cap inv" style="margin-top:12vh">
-  <div>
-   <h2>Cuatro caras, la misma sonrisa</h2>
-   <p>De frente, de perfil y de espaldas: el chaleco azul con ribete celeste es lo que lo hace reconocible en cualquier escena.</p>
+</section>
+
+<div class="titular wrap"><h2>Mientras otros levantan la paleta, tú miras los datos</h2></div>
+<div class="stage" id="s1">
+ <div class="sticky">
+  <div class="pair">
+   <img src="img/sala-01.webp" alt="Sala de subastas: el capibara consulta su portátil junto a un cerdo con paleta">
+   <img class="b" src="img/sala-02.webp" alt="El capibara levanta su paleta con calma mientras el resto mira sorprendido">
   </div>
-  <div class="foto"><img src="img/capibara-giro.webp" loading="lazy" alt="El capibara visto de frente, de perfil, de espaldas y de tres cuartos"></div>
+ </div>
+</div>
+
+<section id="como">
+ <div class="wrap">
+  <h2>Así funciona</h2>
+  <ol class="pasos">
+   <li><strong>Abre el anuncio</strong>Navega como siempre. La extensión solo lee el anuncio que tienes abierto, y solo si le das permiso con un botón.</li>
+   <li><strong>Pulsa analizar</strong>Cruza la referencia catastral y la ubicación con Catastro, IGN y SIGPAC, y te muestra el mapa.</li>
+   <li><strong>Revisa y decide</strong>Cada dato sale como verificado, supuesto o desconocido. Lo que falta se queda marcado como «no determinado».</li>
+  </ol>
+ </div>
+</section>
+
+<section class="claro">
+ <div class="wrap dos inv">
+  <div>
+   <h2>Todo lo que mira antes de que compres</h2>
+   <ul class="lista">
+    <li><strong>Mapa de la parcela</strong>Límites catastrales sobre foto aérea.</li>
+    <li><strong>Suelo y ley</strong>Parcela urbana, rústica de explotación o rústica para vivir, con la norma citada.</li>
+    <li><strong>Costes de la inversión</strong>Lo conocido, lo estimado y lo desconocido, por separado.</li>
+    <li><strong>Fuentes a la vista</strong>Qué se ha consultado, cuándo y con qué resultado.</li>
+   </ul>
+  </div>
+  <div class="foto"><img src="img/tablet-campo.webp" loading="lazy" alt="El capibara con una tablet que muestra la parcela marcada en amarillo, con un volcán al fondo"></div>
  </div>
 </section>
 
 <section>
- <div class="wrap">
-  <h2 style="font-size:clamp(2rem,5vw,3.4rem);color:var(--oro);margin-bottom:2rem">El reparto</h2>
-  <div class="rejilla">
-   <div class="foto"><img src="img/ficha-reparto.webp" loading="lazy" alt="Dos cerdos con traje, una rata, una ratona con maletín y un búho juez"></div>
-   <div class="foto"><img src="img/ficha-capibara.webp" loading="lazy" alt="Hoja de personaje del capibara en tres planos"></div>
-  </div>
- </div>
-</section>
-
-<section id="sala" style="padding:0">
- <div class="stage" id="s1">
-  <div class="sticky">
-   <div class="pair">
-    <img src="img/sala-01.webp" alt="La sala de subastas: el capibara abre su portátil junto a un cerdo con paleta">
-    <img class="b" src="img/sala-02.webp" alt="El capibara levanta su paleta con calma, mientras el cerdo se queda con cara de sorpresa">
-    <p class="cuento"><span class="t1">Todos miran la paleta. Él mira el portátil.</span><span class="t2">Cuando sabe lo que hay debajo del suelo, levanta la mano.</span></p>
+ <div class="wrap dos">
+  <div class="foto"><img src="img/mapa-en-venta.webp" loading="lazy" alt="El capibara sostiene un mapa de usos del suelo y una casita en miniatura bajo un cartel de en venta"></div>
+  <div>
+   <h2>Empieza por Canarias</h2>
+   <p>La primera comunidad que cubrimos es Canarias, con la Ley 4/2017 del Suelo como punto de partida. Otras comunidades irán después, cada una con su propia norma.</p>
+   <div class="limites" style="margin-top:1.4rem">
+    <strong>Lo que no hace:</strong> no sustituye a un arquitecto ni a un abogado, y no afirma «permitido» cuando no hay datos de planeamiento. Si no sabe, te lo dice.
    </div>
   </div>
  </div>
 </section>
 
-<section class="claro">
- <div class="wrap cap">
-  <div class="foto"><img src="img/subasta-vertical.webp" loading="lazy" alt="Cartel vertical: sala de subastas con pantalla de mapa y el resultado APTO"></div>
-  <div>
-   <h2>La pantalla no miente</h2>
-   <p>Uso del suelo, riesgos, costes y legislación en una sola mirada. Y cuando falta un dato, lo dice: «no determinado», nunca un permiso inventado.</p>
-  </div>
- </div>
-</section>
-
-<section>
+<section class="claro final">
  <div class="wrap">
-  <h2 style="font-size:clamp(2rem,5vw,3.4rem);color:var(--oro);margin-bottom:2rem">Del salón al terreno</h2>
-  <div class="rejilla">
-   <div class="foto"><img src="img/terreno-movil.webp" loading="lazy" alt="Capibara con el móvil mostrando una parcela amarilla sobre el mapa, en Lanzarote"></div>
-   <div class="foto"><img src="img/tablet-campo.webp" loading="lazy" alt="Capibara con una tablet y la parcela marcada, volcán al fondo"></div>
-   <div class="foto"><img src="img/mapa-en-venta.webp" loading="lazy" alt="Capibara con un mapa de usos del suelo y una casita en miniatura"></div>
-   <div class="foto"><img src="img/terreno-chrome.webp" loading="lazy" alt="Capibara con gafas y tablet; disponible en Chrome Web Store"></div>
-  </div>
+  <h2>Compra sin sorpresas</h2>
+  <p>Instálala en Chrome y abre el próximo anuncio que te interese.</p>
+  <div class="foto"><img src="img/terreno-chrome.webp" loading="lazy" alt="El capibara con gafas y una tablet; disponible en Chrome Web Store"></div>
+  <a class="btn" href="https://chromewebstore.google.com/detail/gfejeikaelbmnpphjoabpbbecchfddcp">Añadir a Chrome</a>
  </div>
 </section>
 
-<section class="claro">
- <div class="wrap">
-  <div class="rejilla">
-   <div class="foto"><img src="img/subasta-ancho.webp" loading="lazy" alt="Banner horizontal: Analiza, decide, compra sin sorpresas"></div>
-   <div class="foto"><img src="img/promo-terreno.webp" loading="lazy" alt="Promocional pequeño: analiza tu terreno antes de comprar"></div>
-   <div class="foto"><img src="img/promo-subasta.webp" loading="lazy" alt="Promocional pequeño: la sala de subastas con el mapa de usos"></div>
-  </div>
- </div>
-</section>
-
-<section>
- <div class="wrap cap">
-  <div>
-   <h2>Cómo se contó</h2>
-   <p>Primero el guion en ocho viñetas: la paleta en alto, la sala, el capibara que mira de reojo, el portátil, la mano levantada y la salida con los papeles bajo el brazo.</p>
-  </div>
-  <div class="foto"><img src="img/guion.webp" loading="lazy" alt="Guion visual en ocho viñetas en blanco y negro"></div>
- </div>
-</section>
-
-<p class="nota">Los personajes son ficticios y no representan a ninguna persona ni entidad real.<br>INMUEBLEXUS contrasta datos oficiales; no sustituye asesoramiento jurídico ni urbanístico.</p>
+<p class="nota">Los personajes son ficticios y no representan a ninguna persona ni entidad real.<br>INMUEBLEXUS contrasta datos oficiales y no sustituye el asesoramiento jurídico ni urbanístico.</p>
+<div class="barra"><a class="btn" href="https://chromewebstore.google.com/detail/gfejeikaelbmnpphjoabpbbecchfddcp">Añadir a Chrome</a></div>
 
 <script>
+(function(){
+ var a=document.querySelector('.hero .acciones'),b=document.querySelector('.barra');
+ if(a&&b&&'IntersectionObserver' in window){new IntersectionObserver(function(e){b.classList.toggle('on',!e[0].isIntersecting&&e[0].boundingClientRect.top<0)}).observe(a)}
+})();
 (function(){
  var s=document.getElementById('s1');
  if(!s||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
@@ -151,9 +159,7 @@ section{padding:12vh 0}
  function f(){
   var r=s.getBoundingClientRect(),h=r.height-innerHeight;
   var p=Math.min(1,Math.max(0,(-r.top)/h));
-  var q=Math.min(1,Math.max(0,(p-.3)/.4));
-  pair.style.setProperty('--p',q);
-  s.dataset.fin=q>.5?'1':'0';
+  pair.style.setProperty('--p',Math.min(1,Math.max(0,(p-.3)/.4)));
  }
  addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f();
 })();
