@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<consulta_coordenadas xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.catastro.meh.es/">
+  <control>
+    <cucoor>1</cucoor>
+    <cuerr>0</cuerr>
+  </control>
+  <coordenadas>
+    <coord>
+      <pc>
+        <pc1>1746209</pc1>
+        <pc2>DS4014N</pc2>
+      </pc>
+      <geo>
+        <xcen>-13.5477000</xcen>
+        <ycen>28.9630000</ycen>
+        <srs>EPSG:4326</srs>
+      </geo>
+      <ldt>CL GOMERA 7 ARRECIFE (LAS PALMAS)</ldt>
+    </coord>
+  </coordenadas>
+</consulta_coordenadas>

@@ -22,7 +22,11 @@ import { estimateParcels, type ParcelEstimate } from '../sources/catastroEstimat
 import { backupJson, deleteProperty, importProperties, listProperties, MAX_BACKUP_BYTES, parseBackup, saveProperty } from '../core/store';
 import { SOURCE_ERROR_ES, SourceError } from '../sources/errors';
 import { applyLookup, CATASTRO_ORIGIN, CatastroProvider } from '../sources/catastro';
-import { SOURCES } from '../sources/registry';
+import { RadarView } from '../components/RadarView';
+import { InvestView } from '../components/InvestView';
+import { SourcesView } from '../components/SourcesView';
+import { PortalsView } from '../components/PortalsView';
+import { LandLawView } from '../components/LandLawView';
 import { auctionRecord, BoeSubastasProvider, type AuctionLoad } from '../sources/boeSubastas';
 import { detectBoe, extractPageInPage, splitStreet, type PageRead } from '../core/boe';
 import { eur } from '../components/Fields';
@@ -31,6 +35,8 @@ import { isNonAgricultural, SIGPAC_LIMITS, type SigpacRecinto } from '../core/si
 import { fetchSigpac, SIGPAC_ORIGIN } from '../sources/sigpac';
 import { SourceError as SrcErr } from '../sources/errors';
 import { decideSwitch, findSavedFor, hasWork, isFreshStamp, scanStamp, type PageStamp } from '../core/listingSwitch';
+import { Fold } from '../components/Fold';
+import { UniverseBackdrop } from '../components/Universe';
 
 const boeProvider = new BoeSubastasProvider();
 const provider = new CatastroProvider();
@@ -52,7 +58,7 @@ function scanPage(source: string, flags: string): string[] {
 }
 
 function App() {
-  const [tab, setTab] = useState<'analyze' | 'map' | 'saved' | 'sources'>('analyze');
+  const [tab, setTab] = useState<'analyze' | 'portals' | 'map' | 'radar' | 'invest' | 'land' | 'saved' | 'sources'>('analyze');
   const [access, setAccess] = useState<boolean | null>(null);
   const [prop, setProp] = useState<PropertyRecord>(() => newProperty(crypto.randomUUID()));
   const [rcInput, setRcInput] = useState('');
@@ -399,9 +405,10 @@ function App() {
   const hasData = prop.rc.status === 'official';
   return (
     <div className="app">
-      <header className="top"><div><strong className="brand">INMUEBLEXUS</strong><span className="muted"> Property Intelligence</span><div className="lema">INVESTIGA. DECIDE. COMPRA.</div></div></header>
+      <UniverseBackdrop strong={tab === 'portals'} />
+      <header className="top"><div className="brandrow"><img src="./icons/icon48.png" width={36} height={36} alt="" aria-hidden="true" /><div><strong className="brand">INMUEBLEXUS</strong><span className="muted"> Property Intelligence</span><div className="lema">INVESTIGA. DECIDE. COMPRA.</div></div></div></header>
       <nav className="tabs" role="tablist">
-        {([['analyze', 'Analizar'], ['map', 'Mapa'], ['saved', `Guardados (${saved.length})`], ['sources', 'Fuentes']] as const).map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{l}</button>)}
+        {([['analyze', 'Analizar'], ['portals', 'Buscar'], ['map', 'Mapa'], ['radar', 'Radar'], ['invest', 'Inversión'], ['land', 'Suelo y ley'], ['saved', `Guardados (${saved.length})`], ['sources', 'Fuentes']] as const).map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{l}</button>)}
       </nav>
       <main className="content">
         {msg && <p className={`alert ${msg.kind}`} role={msg.kind === 'error' ? 'alert' : 'status'}>{msg.text}</p>}
@@ -411,18 +418,18 @@ function App() {
         {tab === 'analyze' && <>
           {notice && <p className="alert info">{notice} <button className="linkbtn" onClick={() => setNotice(null)}>Cerrar</button></p>}
           {pendingListing && <p className="alert info">Detecté otro anuncio. <button className="linkbtn" onClick={() => { reset(); void analyzeTab(false); }}>Analizarlo (sustituye el expediente actual)</button></p>}
-          <section className="card"><h2>Lectura automática de anuncios</h2>
+          <Fold id="an-auto" title="Lectura automática de anuncios" defaultOpen badge={<span className={`badge ${settings.autoRead ? 'official' : 'not_queried'}`}>{settings.autoRead ? 'Activada' : 'Desactivada'}</span>}>
             <p className="muted">{settings.autoRead ? 'Activada: al abrir un anuncio de Idealista, Fotocasa, Habitaclia o Pisos.com se detecta solo su referencia catastral o su ubicación aproximada. Nunca sustituye un expediente en curso.' : 'Desactivada. Al activarla, Chrome te pedirá permiso una sola vez y el anuncio abierto se analizará solo, sin pulsar nada.'}</p>
             <button className={settings.autoRead ? 'btn ghost' : 'btn'} onClick={toggleAuto}>{settings.autoRead ? 'Desactivar' : 'Activar lectura automática'}</button>
-          </section>
-          {detected && <section className="card"><h2>Detectado en el anuncio</h2>
+          </Fold>
+          {detected && <Fold id="an-detectado" title="Detectado en el anuncio" defaultOpen>
             <dl>
               <div className="frow"><dt>Anuncio</dt><dd><span className="val">{PORTAL_NAME[detected.portal]}</span></dd></div>
               <div className="frow"><dt>Referencia catastral</dt><dd>{detected.refs.length ? <><span className="val">{detected.refs.join(', ')}</span><StatusBadge status="pending" /><span className="evid">Publicada en el texto del anuncio</span></> : detected.estimated ? <><span className="val">{detected.estimated}</span><StatusBadge status="estimate" /><span className="evid">Estimada por la ubicación del anuncio</span></> : <span className="empty">No publicada</span>}</dd></div>
               <div className="frow"><dt>Ubicación aproximada</dt><dd>{detected.point ? <><span className="val">{detected.point.lat.toFixed(5)}, {detected.point.lon.toFixed(5)}</span><StatusBadge status="estimate" /><span className="evid">{detected.pointSource === 'page' ? 'Leída de la página del anuncio' : `Por el nombre del lugar${detected.place ? `: ${detected.place}` : ''} (orientativa)`}</span><button className="linkbtn" onClick={() => { setFocus({ ...detected.point!, z: detected.pointSource === 'page' ? 17 : 14, nonce: Date.now() }); setTab('map'); }}>Ver en el mapa</button></> : <span className="empty">No encontrada</span>}</dd></div>
             </dl>
-          </section>}
-          {prop.auction && <section className="card"><h2>Subasta del BOE</h2>
+          </Fold>}
+          {prop.auction && <Fold id="an-subasta" title="Subasta del BOE" defaultOpen>
             <dl>
               <FieldRow label="Estado" field={prop.auction.status} /><FieldRow label="Tipo de subasta" field={prop.auction.type} /><FieldRow label="Fecha de conclusión" field={prop.auction.end} />
               <FieldRow label="Valor de la subasta" field={prop.auction.valor} format={eur} /><FieldRow label="Tasación" field={prop.auction.tasacion} format={eur} /><FieldRow label="Depósito" field={prop.auction.deposit} format={eur} />
@@ -435,8 +442,8 @@ function App() {
               <ul className="cands">{boe.load.lots.map((l, i) => <li key={i}><button className="linkbtn" disabled={busy || i === boe.sel} onClick={() => void selectLot(boe.load, i)}>{l.lotNumber ? `Lote ${l.lotNumber} · ` : ''}{l.heading ?? `Bien ${i + 1}`}</button> {l.address ?? ''} {l.rcs.length ? <span className="muted">({l.rcs.length} ref. catastral{l.rcs.length > 1 ? 'es' : ''})</span> : <span className="muted">(sin ref. catastral)</span>}</li>)}</ul></>}
             <p><a href={prop.auction.url} target="_blank" rel="noopener noreferrer">Abrir la subasta en el portal del BOE</a></p>
             <p className="muted">Basado en datos de la <a href="https://www.boe.es" target="_blank" rel="noopener noreferrer">Agencia Estatal Boletín Oficial del Estado</a>. Transcripción automática, no oficial.</p>
-          </section>}
-          <section className="card"><h2>1. Identificación</h2>
+          </Fold>}
+          <Fold id="an-ident" title="1. Identificación" defaultOpen>
             {access === false && <div><p className="muted">Para consultar el Catastro, la extensión necesita permiso para conectarse a ovc.catastro.meh.es. Solo se envía la referencia catastral.</p><button className="btn" onClick={allow}>Permitir acceso al Catastro</button></div>}
             <label htmlFor="rc">Referencia catastral (14 o 20 caracteres)</label>
             <div className="row"><input id="rc" value={rcInput} maxLength={30} onChange={(e) => setRcInput(e.target.value)} placeholder="Está en el recibo del IBI o en la sede del Catastro" />
@@ -469,9 +476,9 @@ function App() {
               <button className="btn ghost" onClick={onNote} disabled={!urlInput.trim()}>Anotar</button></div>
             <button className="linkbtn" onClick={fromTab}>Usar la pestaña actual</button>
             {prop.listing.url && <p className="muted">Anuncio: {prop.listing.portal ? PORTAL_NAME[prop.listing.portal] : ''}</p>}
-          </section>
+          </Fold>
 
-          <section className="card"><h2>2. Datos oficiales</h2>
+          <Fold id="an-oficiales" title="2. Datos oficiales" defaultOpen>
             <dl><FieldRow label="Referencia catastral" field={prop.rc} /><FieldRow label="Dirección" field={prop.address} /><FieldRow label="Municipio" field={prop.municipality} />
               <FieldRow label="Clase" field={prop.classification} format={(v) => (v === 'urbano' ? 'Urbano' : 'Rústico')} /><FieldRow label="Uso" field={prop.use} />
               <FieldRow label="Superficie construida" field={prop.builtAreaM2} format={m2} /><FieldRow label="Año" field={prop.year} />
@@ -487,24 +494,24 @@ function App() {
               <p className="muted">{SIGPAC_LIMITS}</p>
               <button className="btn ghost" disabled={busy} onClick={checkSigpac}>{busy ? 'Consultando…' : prop.sigpac ? 'Volver a consultar SIGPAC' : 'Consultar SIGPAC'}</button>
             </>}
-          </section>
+          </Fold>
 
-          <section className="card"><h2>3. Datos del anuncio (los introduces tú)</h2>
+          <Fold id="an-anuncio" title="3. Datos del anuncio (los introduces tú)" defaultOpen>
             <div className="grid2">
               <label>Precio (€)<input inputMode="decimal" value={d.price} onChange={(e) => setD({ ...d, price: e.target.value })} /></label>
               <label>Superficie (m²)<input inputMode="decimal" value={d.area} onChange={(e) => setD({ ...d, area: e.target.value })} /></label>
               <label>Habitaciones<input inputMode="numeric" value={d.rooms} onChange={(e) => setD({ ...d, rooms: e.target.value })} /></label>
             </div>
             <label>Notas<textarea rows={2} value={d.notes} onChange={(e) => setD({ ...d, notes: e.target.value })} /></label>
-          </section>
+          </Fold>
 
-          <section className="card"><h2>4. Riesgos e indicios</h2>
+          <Fold id="an-riesgos" title="4. Riesgos e indicios">
             {disc.length === 0 ? <p className="muted">Sin discrepancias con los datos disponibles. Esto no garantiza que no existan.</p>
               : disc.map((x) => <div key={x.id} className={`alert ${x.severity === 'warning' ? 'warning' : 'info'}`}><strong>{x.title}</strong><p>{x.detail}</p></div>)}
             <p className="muted">Situación urbanística, cargas y deudas: <strong>no consultadas</strong>. No puede concluirse que el inmueble esté libre de cargas.</p>
-          </section>
+          </Fold>
 
-          <section className="card"><h2>5. Documentación pendiente</h2>
+          <Fold id="an-doc" title="5. Documentación pendiente">
             {(prop.signals ?? []).length > 0 && <div className="alert info"><strong>Indicios en el texto del anuncio</strong>
               <p className="muted">{SIGNAL_STATUS_LABEL}. Son frases que aparecen en el anuncio, no hechos comprobados.</p>
               <ul>{(prop.signals ?? []).map((x) => <li key={x.kind}>{x.label}: «{x.phrases.join('», «')}»</li>)}</ul></div>}
@@ -515,11 +522,11 @@ function App() {
               {c.id === 'nota-simple' && <p><a className="btn ghost" href={NOTA_SIMPLE_URL} target="_blank" rel="noopener noreferrer">Solicitar la nota simple en la sede de Registradores ↗</a><span className="muted"> {NOTA_SIMPLE_HELP}</span></p>}
             </li>)}</ul>
             <p className="muted">Marcar un documento indica que lo tienes: la extensión no lo revisa. La extensión no consulta titularidad, cargas ni deudas.</p>
-          </section>
+          </Fold>
 
-          <section className="card"><h2>6. Estado de la investigación</h2>
+          <Fold id="an-estado" title="6. Estado de la investigación">
             {prop.queries.length === 0 ? <p className="muted">Todavía no se ha consultado ninguna fuente.</p> : <ul className="qlog">{prop.queries.map((q, i) => <li key={i} className={q.ok ? 'ok' : 'ko'}>{q.sourceId}: {q.ok ? 'correcto' : `sin datos (${q.error})`} <span className="evid">{fmtDate(q.at)}</span></li>)}</ul>}
-          </section>
+          </Fold>
 
           <div className="actions"><button className="btn" onClick={() => save(true)} disabled={!hasData}>Guardar y abrir informe básico</button>
             <button className="btn ghost" onClick={() => save(false)}>Guardar expediente</button><button className="btn ghost" onClick={reset}>Nuevo</button></div>
@@ -534,11 +541,11 @@ function App() {
               <button className="btn ghost" onClick={() => chrome.tabs.create({ url: chrome.runtime.getURL(`report.html?id=${p.id}`) })} disabled={p.rc.status !== 'official'}>Informe</button>
               <button className="linkbtn" onClick={async () => { await deleteProperty(p.id); refresh(); }}>Eliminar</button></div></article>)))}
 
-        {tab === 'sources' && SOURCES.map((s) => (
-          <article key={s.id} className="card"><h3>{s.name}</h3><p className="muted">{s.organization}</p>
-            <p><span className={`badge ${s.implementation === 'implemented' ? 'official' : 'not_queried'}`}>{s.implementation === 'implemented' ? 'Integrada' : 'No integrada'}</span>{' '}
-              <span className="badge pending">{s.verification === 'live_tested' ? 'Probada con el servicio real' : s.verification === 'documented' ? 'Documentada, sin probar en real' : 'Sin verificar'}</span></p>
-            <ul>{s.limitations.map((l) => <li key={l} className="muted">{l}</li>)}</ul></article>))}
+        {tab === 'portals' && <PortalsView />}
+        {tab === 'land' && <LandLawView currentId={prop.id} items={[...(prop.rc.value ? [prop] : []), ...saved.filter((x) => x.id !== prop.id)]} />}
+        {tab === 'sources' && <SourcesView />}
+        {tab === 'radar' && <RadarView saved={saved} onOpen={(p) => { load(p); setTab('analyze'); }} onAnalyzeRc={(rc) => fromMap(rc, null)} />}
+        {tab === 'invest' && <InvestView saved={saved} onOpen={(p) => { load(p); setTab('analyze'); }} />}
       </main>
     </div>
   );

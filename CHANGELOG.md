@@ -66,3 +66,37 @@
 - Lectura automática: ya no se calla. Si no puede leer la pestaña o el anuncio no publica la referencia, el panel lo dice y explica cómo reintentar. Si la página aún muestra el anuncio anterior, no se lee (evita mezclar la referencia del anuncio previo en el expediente nuevo).
 - Pruebas: `tests/sigpac.test.ts` (10) con tres respuestas reales como fixtures. Estado: IMPLEMENTADO / PROBADO con respuesta real; **no verificado en Chrome**. Las fixtures son datos públicos del MAPA; su licencia de reutilización no está revisada.
 
+
+## 0.8.0 (sin publicar)
+- Pestañas Radar e Inversión; conector Catastro INSPIRE de parcelas; Bank Radar con procedencia y evidencia; Market Intelligence; Reform Estimator; Opportunity Scanner; Analista determinista; Comparador; informes PDF; DATA SOURCES con estados. Ver documentation/BANK-RADAR-v0.8.0.md.
+
+## 0.8.1 (sin publicar, 20/12/2026; `version` 10.8.1, mayor que la 10.8.0)
+- Universo visual: reparto de personajes y dos escenas de la sala de subastas (`public/universo/`, WebP optimizados, 188 KB en total, locales; sin imágenes remotas). Se muestran en la pestaña nueva «Buscar» dentro de «Universo INMUEBLEXUS», con la nota «personajes ficticios: no representan a ninguna persona ni entidad real». El logotipo con la llave y las dos capibaras con el cartel «PUJO» ya estaban en `public/mascot/` y no cambian. Cabecera del panel con el icono de la capibara. Los vídeos, fondos de sala y hojas de referencia NO van en la extensión.
+- Pestaña «Buscar» (`components/PortalsView.tsx`, `core/portalLinks.ts`): botones que abren en una pestaña nueva la web principal de Idealista, Fotocasa, Habitaclia, Pisos.com, el Portal de Subastas del BOE, Servihabitat, Solvia, Altamira, Aliseda, Hipoges, Anticipa, BuildingCenter, SAREB y Facilitea Casa. Son enlaces, NO conectores: no leen nada, no llevan parámetros de seguimiento (`rel="noopener noreferrer"`) y no cambian el estado de ninguna fuente en DATA SOURCES (los portales de entidades siguen `not_implemented`). Se dejan fuera Santander y BBVA (el registro apunta a la web general del banco, no a un portal de inmuebles) y `cabanksrealestate.com` (no resuelve).
+- La barra de pestañas se desplaza horizontalmente al haber siete.
+- Sin permisos nuevos ni `host_permissions`; `check-manifest.mjs` sin cambios.
+- Pruebas: `tests/portalLinks.test.ts` (enlaces https sin parámetros, ids y hosts únicos, ninguna entidad marcada como legible). Comprobado fuera del repo con una copia mínima del código; el panel completo NO está probado en Chrome real.
+
+
+## 0.8.2 (sin publicar, 20/12/2026)
+- Nueva pestaña «Suelo y ley» (`LandLawView`, `core/landLaw.ts`, `core/landInvest.ts`): separa tres casos, **vivienda urbana**, **finca rústica de explotación agraria** y **finca rústica para vivir** (cambio a residencial). Deduce la comunidad autónoma de la provincia del Catastro (52 provincias; si no la reconoce, no adivina).
+- Comprobaciones legales por caso, cada una con fuente a consultar y estado. **Todas están marcadas SUPUESTO**: escritas de memoria, sin URL ni fecha de comprobación, porque ninguna norma se ha leído aún en BOE ni en boletines autonómicos. La norma urbanística de cada comunidad se muestra también como SUPUESTO. Una prueba impide marcar una regla como verificada sin fuente.
+- Viabilidad: nunca devuelve «sí». Rústico para vivir = «incierta» hasta respuesta escrita del ayuntamiento. Pasos ordenados: nota simple, cédula/informe urbanístico, licencias, suministros, afecciones.
+- Calculadora rústico→residencial (compra, impuestos, obra, proyecto, licencias, acometidas, legalización, contingencia) y rentabilidad simple de explotación. Sin precios ni tasas por defecto: lo vacío queda como «sin estimar» y el total no se da hasta estar completo. Las ayudas solo cuentan si las introduce el usuario.
+- Reutiliza los datos del anuncio (precio, m², habitaciones, notas) y avisa si la superficie declarada difiere >10 % de la catastral.
+- Pendiente: leer cada norma en su fuente oficial y subir las reglas a «verificado» comunidad a comunidad; reglas autonómicas concretas (hoy solo hay marco estatal). Sin probar en Chrome real.
+
+## 0.8.3 (sin publicar, 20/12/2026)
+- Urban Intelligence, fase 1: «¿Qué quieres hacer con este terreno?» (12 objetivos, entre ellos tiny house con y sin ruedas, mobile home, prefabricada y caravana). Dos preguntas separadas: si el uso se permite y si hace falta autorización. Cinco veredictos; sin datos de planeamiento verificados el uso queda **NO DETERMINADO**, nunca permitido.
+- Registro de citas con estado, ámbito, fecha de consulta y límites. Verificadas esta sesión: Ley 4/2017 de Canarias (existencia, BOE-A-2017-10295, vigencia desde 1/9/2017; consta modificación posterior; artículos sin leer) y STS 1917/2024 (fallo en fuentes secundarias; caso de un camping; sin leer en CENDOJ). RDL 7/2015: no verificada.
+- Borrador de solicitud de información urbanística al ayuntamiento (copiar o descargar .txt). No se presenta ni simula respuesta; el solicitante rellena sus datos a mano.
+- Plan por fases en `documentation/urban-intelligence-plan.md`. 234 pruebas.
+
+## 0.8.4 (sin publicar, 20/12/2026; `version` 10.8.4, mayor que la 10.8.3 ya publicada)
+- Interfaz: la escena del universo pasa a ser fondo del panel (con velo de legibilidad) en lugar de una imagen en línea en Buscar.
+- Bloques plegables (`<details>/<summary>`) en Analizar, Buscar, Radar, Inversión, Suelo y ley y Fuentes. Solo los bloques esenciales abiertos; el estado se recuerda (`ui-folds`). Se controla por clic en el resumen, no por el evento `toggle`.
+- «Suelo y ley» sigue al expediente en curso al cambiar de anuncio y borra el borrador de solicitud al ayuntamiento del inmueble anterior.
+- Precio, superficie y habitaciones siguen sin rellenarse solos: faltan muestras reales de cada portal. 246 pruebas. SIN probar en Chrome real.
+
+## 0.8.5 (sin publicar, 21/12/2026; `version` 10.8.5, mayor que la 10.8.4 ya publicada)
+- Sin cambios de código respecto a 0.8.4. Versión de tienda reconstruida desde el commit de GitHub porque en la consola ya constaba una 10.8.4 subida antes y no se pudo asegurar que fuera el mismo paquete.

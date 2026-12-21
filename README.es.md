@@ -1,3 +1,25 @@
+<!-- cabecera-universo -->
+<p align="center"><a href="https://maximiliano-olmos-developer.github.io/inmueblexus/universo.html"><img src="docs/img/marquee.webp" alt="INMUEBLEXUS" width="100%"></a></p>
+
+<h2 align="center">Comprueba el terreno antes de comprar</h2>
+
+<p align="center">Contrasta el anuncio con el Catastro oficial. Cada dato con su fuente, su fecha y su estado.</p>
+
+<p align="center"><a href="https://chromewebstore.google.com/detail/gfejeikaelbmnpphjoabpbbecchfddcp"><b>Añadir a Chrome</b></a> &nbsp;·&nbsp; <a href="https://maximiliano-olmos-developer.github.io/inmueblexus/universo.html">Ver la página animada</a></p>
+
+- Mapa de la parcela sobre foto aérea
+- Suelo y ley, con la norma citada
+- Costes conocidos, estimados y desconocidos por separado
+
+<table>
+<tr>
+<td width="33%"><img src="docs/img/terreno-movil.webp" alt="INMUEBLEXUS"></td>
+<td width="33%"><img src="docs/img/subasta-ancho.webp" alt="INMUEBLEXUS"></td>
+<td width="33%"><img src="docs/img/tablet-campo.webp" alt="INMUEBLEXUS"></td>
+</tr>
+</table>
+<!-- /cabecera-universo -->
+
 <div align="center">
 
 <p><a href="README.md"><img src="https://img.shields.io/badge/%F0%9F%87%AC%F0%9F%87%A7%20English-161B22?style=for-the-badge&labelColor=07132D" alt="English"></a> <a href="README.es.md"><img src="https://img.shields.io/badge/%F0%9F%87%AA%F0%9F%87%B8%20Espa%C3%B1ol-00D9FF?style=for-the-badge&labelColor=07132D" alt="Español"></a> <a href="README.de.md"><img src="https://img.shields.io/badge/%F0%9F%87%A9%F0%9F%87%AA%20Deutsch-161B22?style=for-the-badge&labelColor=07132D" alt="Deutsch"></a> <a href="README.pt.md"><img src="https://img.shields.io/badge/%F0%9F%87%B5%F0%9F%87%B9%20Portugu%C3%AAs-161B22?style=for-the-badge&labelColor=07132D" alt="Português"></a> <a href="README.zh.md"><img src="https://img.shields.io/badge/%F0%9F%87%A8%F0%9F%87%B3%20%E4%B8%AD%E6%96%87-161B22?style=for-the-badge&labelColor=07132D" alt="中文"></a> <a href="README.pl.md"><img src="https://img.shields.io/badge/%F0%9F%87%B5%F0%9F%87%B1%20Polski-161B22?style=for-the-badge&labelColor=07132D" alt="Polski"></a> <a href="README.ru.md"><img src="https://img.shields.io/badge/%F0%9F%87%B7%F0%9F%87%BA%20%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-161B22?style=for-the-badge&labelColor=07132D" alt="Русский"></a></p>
@@ -33,6 +55,15 @@ Antes de comprar un inmueble en España deberías poder comprobar qué dice el r
 <a id="a-feat"></a>
 
 <img src="docs/assets/ui/section-es-2.svg" alt="FUNCIONES" width="100%">
+
+<!-- universo -->
+## 🦫 El universo INMUEBLEXUS
+
+<p align="center"><img src="extension/public/universo/reparto-960.webp" alt="Universo" width="720"></p>
+<p align="center"><img src="extension/public/universo/escena-portatil-720.webp" alt="Universo" width="350"> <img src="extension/public/universo/escena-puja-720.webp" alt="Universo" width="350"></p>
+
+<sub>Personajes ficticios. No representan a ninguna persona ni entidad real.</sub>
+<!-- /universo -->
 
 ## ⚡ Funciones
 
@@ -76,6 +107,41 @@ flowchart LR
 </table>
 
 Las capturas son de la build 0.2.0 y muestran solo el panel de la extensión. El concepto de diseño de `assets/concept/` es una maqueta, no una captura.
+
+<!-- galeria-universo -->
+### 🎬 Galería del universo
+
+<p align="center"><a href="https://maximiliano-olmos-developer.github.io/inmueblexus/universo.html"><b>▶ Ver el universo con scroll animado</b></a></p>
+
+Todas las imágenes del universo INMUEBLEXUS. Haz clic en una imagen para abrir el original.
+
+**Marca y personajes**
+
+<p align="center"><a href="assets/logo-inmueblexus-completo.png"><img src="docs/assets/galeria/logo-completo.webp" width="230" alt="Marca y personajes 1" loading="lazy"></a> <a href="assets/marca/inmueblexus-capibara-subasta.png"><img src="docs/assets/galeria/capibara-subasta.webp" width="230" alt="Marca y personajes 2" loading="lazy"></a> <a href="assets/marca/inmueblexus-capibara-subasta-extasiado.png"><img src="docs/assets/galeria/capibara-subasta-extasiado.webp" width="230" alt="Marca y personajes 3" loading="lazy"></a></p>
+<p align="center"><a href="assets/marca/dd53ad84-14c3-4989-8f95-85a1e60e581f.png"><img src="docs/assets/galeria/capibara-llave-logotipo.webp" width="230" alt="Marca y personajes 4" loading="lazy"></a> <a href="assets/marca/313abae6-8a94-40d3-9569-682c00897a3e.png"><img src="docs/assets/galeria/capibara-hoja-modelo.webp" width="230" alt="Marca y personajes 5" loading="lazy"></a> <a href="assets/logo-512.png"><img src="docs/assets/galeria/logo-casa.webp" width="140" alt="Marca y personajes 6" loading="lazy"></a></p>
+
+**Salas y reparto**
+
+<p align="center"><a href="assets/marca/ficha-reparto-v1.png"><img src="docs/assets/galeria/ficha-reparto.webp" width="640" alt="Salas y reparto 1" loading="lazy"></a></p>
+<p align="center"><a href="assets/marca/sala-puja.png"><img src="docs/assets/galeria/sala-puja.webp" width="200" alt="Salas y reparto 2" loading="lazy"></a> <a href="assets/marca/sala-portatil.png"><img src="docs/assets/galeria/sala-portatil.webp" width="200" alt="Salas y reparto 3" loading="lazy"></a> <a href="assets/marca/sala-giro.png"><img src="docs/assets/galeria/sala-giro.webp" width="200" alt="Salas y reparto 4" loading="lazy"></a></p>
+
+**La extensión en acción**
+
+<p align="center"><a href="assets/concept/concepto-panel-sobre-anuncio.png"><img src="docs/assets/galeria/concepto-panel-sobre-anuncio.webp" width="640" alt="Maqueta" loading="lazy"></a></p>
+<p align="center"><a href="assets/store/store-1-analizar.jpg"><img src="docs/assets/galeria/store-1-analizar.webp" width="210" alt="La extensión en acción 1" loading="lazy"></a> <a href="assets/store/store-2-mapa-espana.jpg"><img src="docs/assets/galeria/store-2-mapa-espana.webp" width="210" alt="La extensión en acción 2" loading="lazy"></a> <a href="assets/store/store-3-mapa-ortofoto.jpg"><img src="docs/assets/galeria/store-3-mapa-ortofoto.webp" width="210" alt="La extensión en acción 3" loading="lazy"></a></p>
+
+<details>
+<summary><b>Detrás de cámara</b></summary>
+
+<p align="center"><a href="assets/marca/fotograma-02-v1.png"><img src="docs/assets/galeria/fotograma-02.webp" width="200" alt="Detrás de cámara 1" loading="lazy"></a> <a href="assets/marca/fotograma-03-v1.png"><img src="docs/assets/galeria/fotograma-03.webp" width="200" alt="Detrás de cámara 2" loading="lazy"></a></p>
+<p align="center"><a href="assets/marca/revision-referencias-v1.jpg"><img src="docs/assets/galeria/revision-referencias.webp" width="520" alt="Detrás de cámara 3" loading="lazy"></a></p>
+
+Vídeos de prueba: [1](assets/video/inmueblexus-50s-v1.mp4) · [2](assets/video/inmueblexus-escena-portatil-v1.mp4) · [3](assets/video/fotograma-prueba-01-animado-sin-audio.mp4)
+
+</details>
+
+<sub>Personajes ficticios. No representan a ninguna persona ni entidad real.</sub>
+<!-- /galeria-universo -->
 
 <a id="a-stack"></a>
 

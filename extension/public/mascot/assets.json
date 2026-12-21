@@ -1,0 +1,41 @@
+{
+  "note": "Originales conservados en assets/mascot/capybara-original (fuera de la extensión). Variantes WebP cuadradas 240/480 px sobre fondo blanco, sin deformar ni recortar.",
+  "assets": {
+    "llave": {
+      "240": {
+        "file": "mascot/capibara-llave-240.webp",
+        "bytes": 7558
+      },
+      "480": {
+        "file": "mascot/capibara-llave-480.webp",
+        "bytes": 20188
+      },
+      "original": "assets/mascot/capybara-original/capibara-llave-logotipo.png"
+    },
+    "puja": {
+      "240": {
+        "file": "mascot/capibara-puja-240.webp",
+        "bytes": 12474
+      },
+      "480": {
+        "file": "mascot/capibara-puja-480.webp",
+        "bytes": 35410
+      },
+      "original": "assets/mascot/capybara-original/capibara-subasta.png"
+    },
+    "puja-extasiado": {
+      "240": {
+        "file": "mascot/capibara-puja-extasiado-240.webp",
+        "bytes": 13002
+      },
+      "480": {
+        "file": "mascot/capibara-puja-extasiado-480.webp",
+        "bytes": 35402
+      },
+      "original": "assets/mascot/capybara-original/capibara-subasta-extasiado.png"
+    },
+    "_no_incluido_en_la_extension": {
+      "hoja-modelo": "assets/mascot/capybara-original/capibara-hoja-modelo.png (solo referencia de diseño)"
+    }
+  }
+}

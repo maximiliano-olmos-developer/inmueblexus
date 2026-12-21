@@ -46,3 +46,15 @@ export function isFreshStamp(stamp: PageStamp | undefined | null, tabUrl: string
 export function scanStamp(): PageStamp {
   return { path: location.pathname, title: (document.title || '').slice(0, 200) };
 }
+
+/**
+ * Qué inmueble debe mostrar una vista que tiene selector (p. ej. «Suelo y ley») cuando cambia el expediente en curso.
+ * Devuelve el id nuevo, o null si no hay que cambiar nada.
+ * - El expediente en curso se sigue UNA vez por id: así, si el usuario elige otro a mano, no se le quita la elección en cada pintado.
+ * - Si lo elegido ya no existe en la lista, se pasa al primero.
+ */
+export function followCurrent(ids: string[], selId: string, currentId: string | null | undefined, followed: string | null): string | null {
+  if (currentId && ids.includes(currentId) && followed !== currentId) return currentId === selId ? null : currentId;
+  if (!ids.includes(selId)) return ids[0] ?? '';
+  return null;
+}

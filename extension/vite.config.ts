@@ -11,6 +11,7 @@ export default defineConfig({
       input: {
         sidepanel: resolve(__dirname, 'sidepanel.html'),
         report: resolve(__dirname, 'report.html'),
+        analysis: resolve(__dirname, 'analysis.html'),
         background: resolve(__dirname, 'src/background.ts'),
       },
       output: { entryFileNames: (c) => (c.name === 'background' ? 'background.js' : 'assets/[name]-[hash].js') },

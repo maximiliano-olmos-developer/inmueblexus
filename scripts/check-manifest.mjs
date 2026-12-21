@@ -12,5 +12,10 @@ const opt = [...(m.optional_host_permissions ?? [])].sort().join(',');
 if (opt !== expectedOpt) errors.push(`optional_host_permissions inesperados: ${opt}`);
 if (!/script-src 'self'/.test(m.content_security_policy?.extension_pages ?? '')) errors.push("CSP debe fijar script-src 'self'");
 for (const k of ['16', '32', '48', '128']) if (!m.icons?.[k]) errors.push(`falta icono ${k}`);
+// La tienda rechaza el paquete si encuentra más de un archivo llamado manifest.json (en cualquier carpeta).
+import { readdirSync } from 'node:fs'; import { dirname, join } from 'node:path';
+const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
+const root = dirname(path); const dupes = walk(root).filter((f) => /(^|[\\/])manifest\.json$/i.test(f));
+if (dupes.length > 1) errors.push(`más de un manifest.json en el paquete: ${dupes.join(', ')}`);
 if (errors.length) { console.error('MANIFEST NO VÁLIDO:\n- ' + errors.join('\n- ')); process.exit(1); }
 console.log(`Manifest OK: v${m.version}, permisos=${perms}, opcionales=${opt}`);

@@ -42,3 +42,31 @@ export async function geocodePlace(place: string, fetchImpl: typeof fetch = (...
     throw Object.assign(new SourceError((e as Error)?.name === 'AbortError' ? 'timeout' : 'network'), { queries: [{ sourceId: GEOCODER_SOURCE_ID, url, at, ok: false, error: 'network' }] });
   } finally { clearTimeout(t); }
 }
+
+// ---- Candidatos (v0.8.0): formato verificado con una respuesta real de CartoCiudad del 19/12/2026 (lista de objetos con lat, lng, muni, province, postalCode, type y refCatastral en los portales).
+export interface GeoCandidate { label: string; type: string | null; municipality: string | null; province: string | null; postalCode: string | null; lat: number; lon: number; refCatastral: string | null }
+export function parseCandidates(json: unknown): GeoCandidate[] {
+  if (!Array.isArray(json)) return [];
+  const out: GeoCandidate[] = [];
+  for (const o of json.slice(0, 15) as Record<string, unknown>[]) {
+    if (!o || typeof o !== 'object') continue;
+    const lat = numOf(o.lat), lon = numOf(o.lng ?? o.lon); if (lat === null || lon === null || !inSpain({ lat, lon })) continue;
+    const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 160) : null);
+    const rc = typeof o.refCatastral === 'string' && /^[0-9A-Za-z]{14}$/.test(o.refCatastral) ? o.refCatastral.toUpperCase() : null;
+    out.push({ label: str(o.address) ?? [str(o.muni), str(o.province)].filter(Boolean).join(', '), type: str(o.type), municipality: str(o.muni), province: str(o.province), postalCode: str(o.postalCode), lat, lon, refCatastral: rc });
+  }
+  return out;
+}
+export const candidatesUrl = (q: string, limit = 8) => `${CARTOCIUDAD_ORIGIN}/geocoder/api/geocoder/candidates?q=${encodeURIComponent(q)}&limit=${limit}`;
+export async function geocodeCandidates(q: string, fetchImpl: typeof fetch = (...a) => fetch(...a), now: () => Date = () => new Date()): Promise<{ candidates: GeoCandidate[]; query: SourceQuery }> {
+  const url = candidatesUrl(q); const at = now().toISOString(); const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 15_000);
+  try {
+    const res = await fetchImpl(url, { headers: { Accept: 'application/json' }, signal: ctrl.signal });
+    if (!res.ok) throw Object.assign(new SourceError('http', res.status), { queries: [{ sourceId: GEOCODER_SOURCE_ID, url, at, ok: false, error: `http_${res.status}` }] });
+    let json: unknown; try { json = await res.json(); } catch { throw Object.assign(new SourceError('parse'), { queries: [{ sourceId: GEOCODER_SOURCE_ID, url, at, ok: false, error: 'parse' }] }); }
+    return { candidates: parseCandidates(json), query: { sourceId: GEOCODER_SOURCE_ID, url, at, ok: true } };
+  } catch (e) {
+    if (e instanceof SourceError) throw e;
+    throw Object.assign(new SourceError((e as Error)?.name === 'AbortError' ? 'timeout' : 'network'), { queries: [{ sourceId: GEOCODER_SOURCE_ID, url, at, ok: false, error: 'network' }] });
+  } finally { clearTimeout(t); }
+}
