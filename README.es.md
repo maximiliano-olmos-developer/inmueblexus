@@ -86,6 +86,41 @@ flowchart LR
 
 Las capturas son de la build 0.2.0 y muestran solo el panel de la extensión. El concepto de diseño de `assets/concept/` es una maqueta, no una captura.
 
+<!-- galeria-universo -->
+### 🎬 Galería del universo
+
+<p align="center"><a href="https://maximiliano-olmos-developer.github.io/inmueblexus/universo.html"><b>▶ Ver el universo con scroll animado</b></a></p>
+
+Todas las imágenes del universo INMUEBLEXUS. Haz clic en una imagen para abrir el original.
+
+**Marca y personajes**
+
+<p align="center"><a href="assets/logo-inmueblexus-completo.png"><img src="docs/assets/galeria/logo-completo.webp" width="230" alt="Marca y personajes 1" loading="lazy"></a> <a href="assets/marca/inmueblexus-capibara-subasta.png"><img src="docs/assets/galeria/capibara-subasta.webp" width="230" alt="Marca y personajes 2" loading="lazy"></a> <a href="assets/marca/inmueblexus-capibara-subasta-extasiado.png"><img src="docs/assets/galeria/capibara-subasta-extasiado.webp" width="230" alt="Marca y personajes 3" loading="lazy"></a></p>
+<p align="center"><a href="assets/marca/dd53ad84-14c3-4989-8f95-85a1e60e581f.png"><img src="docs/assets/galeria/capibara-llave-logotipo.webp" width="230" alt="Marca y personajes 4" loading="lazy"></a> <a href="assets/marca/313abae6-8a94-40d3-9569-682c00897a3e.png"><img src="docs/assets/galeria/capibara-hoja-modelo.webp" width="230" alt="Marca y personajes 5" loading="lazy"></a> <a href="assets/logo-512.png"><img src="docs/assets/galeria/logo-casa.webp" width="140" alt="Marca y personajes 6" loading="lazy"></a></p>
+
+**Salas y reparto**
+
+<p align="center"><a href="assets/marca/ficha-reparto-v1.png"><img src="docs/assets/galeria/ficha-reparto.webp" width="640" alt="Salas y reparto 1" loading="lazy"></a></p>
+<p align="center"><a href="assets/marca/sala-puja.png"><img src="docs/assets/galeria/sala-puja.webp" width="200" alt="Salas y reparto 2" loading="lazy"></a> <a href="assets/marca/sala-portatil.png"><img src="docs/assets/galeria/sala-portatil.webp" width="200" alt="Salas y reparto 3" loading="lazy"></a> <a href="assets/marca/sala-giro.png"><img src="docs/assets/galeria/sala-giro.webp" width="200" alt="Salas y reparto 4" loading="lazy"></a></p>
+
+**La extensión en acción**
+
+<p align="center"><a href="assets/concept/concepto-panel-sobre-anuncio.png"><img src="docs/assets/galeria/concepto-panel-sobre-anuncio.webp" width="640" alt="Maqueta" loading="lazy"></a></p>
+<p align="center"><a href="assets/store/store-1-analizar.jpg"><img src="docs/assets/galeria/store-1-analizar.webp" width="210" alt="La extensión en acción 1" loading="lazy"></a> <a href="assets/store/store-2-mapa-espana.jpg"><img src="docs/assets/galeria/store-2-mapa-espana.webp" width="210" alt="La extensión en acción 2" loading="lazy"></a> <a href="assets/store/store-3-mapa-ortofoto.jpg"><img src="docs/assets/galeria/store-3-mapa-ortofoto.webp" width="210" alt="La extensión en acción 3" loading="lazy"></a></p>
+
+<details>
+<summary><b>Detrás de cámara</b></summary>
+
+<p align="center"><a href="assets/marca/fotograma-02-v1.png"><img src="docs/assets/galeria/fotograma-02.webp" width="200" alt="Detrás de cámara 1" loading="lazy"></a> <a href="assets/marca/fotograma-03-v1.png"><img src="docs/assets/galeria/fotograma-03.webp" width="200" alt="Detrás de cámara 2" loading="lazy"></a></p>
+<p align="center"><a href="assets/marca/revision-referencias-v1.jpg"><img src="docs/assets/galeria/revision-referencias.webp" width="520" alt="Detrás de cámara 3" loading="lazy"></a></p>
+
+Vídeos de prueba: [1](assets/video/inmueblexus-50s-v1.mp4) · [2](assets/video/inmueblexus-escena-portatil-v1.mp4) · [3](assets/video/fotograma-prueba-01-animado-sin-audio.mp4)
+
+</details>
+
+<sub>Personajes ficticios. No representan a ninguna persona ni entidad real.</sub>
+<!-- /galeria-universo -->
+
 <a id="a-stack"></a>
 
 <img src="docs/assets/ui/section-es-5.svg" alt="TECNOLOGÍA" width="100%">

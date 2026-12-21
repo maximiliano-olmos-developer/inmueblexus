@@ -86,6 +86,41 @@ flowchart LR
 
 截图来自 0.2.0 构建,只显示扩展面板。`assets/concept/` 中的设计概念只是示意图,不是截图。
 
+<!-- galeria-universo -->
+### 🎬 宇宙图库
+
+<p align="center"><a href="https://maximiliano-olmos-developer.github.io/inmueblexus/universo.html"><b>▶ 以动画滚动方式浏览宇宙</b></a></p>
+
+INMUEBLEXUS 宇宙的全部图片。点击图片可打开原图。
+
+**品牌与角色**
+
+<p align="center"><a href="assets/logo-inmueblexus-completo.png"><img src="docs/assets/galeria/logo-completo.webp" width="230" alt="品牌与角色 1" loading="lazy"></a> <a href="assets/marca/inmueblexus-capibara-subasta.png"><img src="docs/assets/galeria/capibara-subasta.webp" width="230" alt="品牌与角色 2" loading="lazy"></a> <a href="assets/marca/inmueblexus-capibara-subasta-extasiado.png"><img src="docs/assets/galeria/capibara-subasta-extasiado.webp" width="230" alt="品牌与角色 3" loading="lazy"></a></p>
+<p align="center"><a href="assets/marca/dd53ad84-14c3-4989-8f95-85a1e60e581f.png"><img src="docs/assets/galeria/capibara-llave-logotipo.webp" width="230" alt="品牌与角色 4" loading="lazy"></a> <a href="assets/marca/313abae6-8a94-40d3-9569-682c00897a3e.png"><img src="docs/assets/galeria/capibara-hoja-modelo.webp" width="230" alt="品牌与角色 5" loading="lazy"></a> <a href="assets/logo-512.png"><img src="docs/assets/galeria/logo-casa.webp" width="140" alt="品牌与角色 6" loading="lazy"></a></p>
+
+**场景与角色阵容**
+
+<p align="center"><a href="assets/marca/ficha-reparto-v1.png"><img src="docs/assets/galeria/ficha-reparto.webp" width="640" alt="场景与角色阵容 1" loading="lazy"></a></p>
+<p align="center"><a href="assets/marca/sala-puja.png"><img src="docs/assets/galeria/sala-puja.webp" width="200" alt="场景与角色阵容 2" loading="lazy"></a> <a href="assets/marca/sala-portatil.png"><img src="docs/assets/galeria/sala-portatil.webp" width="200" alt="场景与角色阵容 3" loading="lazy"></a> <a href="assets/marca/sala-giro.png"><img src="docs/assets/galeria/sala-giro.webp" width="200" alt="场景与角色阵容 4" loading="lazy"></a></p>
+
+**扩展实际效果**
+
+<p align="center"><a href="assets/concept/concepto-panel-sobre-anuncio.png"><img src="docs/assets/galeria/concepto-panel-sobre-anuncio.webp" width="640" alt="概念图" loading="lazy"></a></p>
+<p align="center"><a href="assets/store/store-1-analizar.jpg"><img src="docs/assets/galeria/store-1-analizar.webp" width="210" alt="扩展实际效果 1" loading="lazy"></a> <a href="assets/store/store-2-mapa-espana.jpg"><img src="docs/assets/galeria/store-2-mapa-espana.webp" width="210" alt="扩展实际效果 2" loading="lazy"></a> <a href="assets/store/store-3-mapa-ortofoto.jpg"><img src="docs/assets/galeria/store-3-mapa-ortofoto.webp" width="210" alt="扩展实际效果 3" loading="lazy"></a></p>
+
+<details>
+<summary><b>幕后</b></summary>
+
+<p align="center"><a href="assets/marca/fotograma-02-v1.png"><img src="docs/assets/galeria/fotograma-02.webp" width="200" alt="幕后 1" loading="lazy"></a> <a href="assets/marca/fotograma-03-v1.png"><img src="docs/assets/galeria/fotograma-03.webp" width="200" alt="幕后 2" loading="lazy"></a></p>
+<p align="center"><a href="assets/marca/revision-referencias-v1.jpg"><img src="docs/assets/galeria/revision-referencias.webp" width="520" alt="幕后 3" loading="lazy"></a></p>
+
+测试视频: [1](assets/video/inmueblexus-50s-v1.mp4) · [2](assets/video/inmueblexus-escena-portatil-v1.mp4) · [3](assets/video/fotograma-prueba-01-animado-sin-audio.mp4)
+
+</details>
+
+<sub>虚构角色，不代表任何真实的人物或机构。</sub>
+<!-- /galeria-universo -->
+
 <a id="a-stack"></a>
 
 <img src="docs/assets/ui/section-zh-5.svg" alt="技术栈" width="100%">

@@ -86,6 +86,41 @@ flowchart LR
 
 Zrzuty pochodzą z buildu 0.2.0 i pokazują tylko panel rozszerzenia. Koncepcja projektu w `assets/concept/` to makieta, nie zrzut ekranu.
 
+<!-- galeria-universo -->
+### 🎬 Galeria uniwersum
+
+<p align="center"><a href="https://maximiliano-olmos-developer.github.io/inmueblexus/universo.html"><b>▶ Zobacz uniwersum z animowanym przewijaniem</b></a></p>
+
+Wszystkie obrazy uniwersum INMUEBLEXUS. Kliknij obraz, aby otworzyć oryginał.
+
+**Marka i postacie**
+
+<p align="center"><a href="assets/logo-inmueblexus-completo.png"><img src="docs/assets/galeria/logo-completo.webp" width="230" alt="Marka i postacie 1" loading="lazy"></a> <a href="assets/marca/inmueblexus-capibara-subasta.png"><img src="docs/assets/galeria/capibara-subasta.webp" width="230" alt="Marka i postacie 2" loading="lazy"></a> <a href="assets/marca/inmueblexus-capibara-subasta-extasiado.png"><img src="docs/assets/galeria/capibara-subasta-extasiado.webp" width="230" alt="Marka i postacie 3" loading="lazy"></a></p>
+<p align="center"><a href="assets/marca/dd53ad84-14c3-4989-8f95-85a1e60e581f.png"><img src="docs/assets/galeria/capibara-llave-logotipo.webp" width="230" alt="Marka i postacie 4" loading="lazy"></a> <a href="assets/marca/313abae6-8a94-40d3-9569-682c00897a3e.png"><img src="docs/assets/galeria/capibara-hoja-modelo.webp" width="230" alt="Marka i postacie 5" loading="lazy"></a> <a href="assets/logo-512.png"><img src="docs/assets/galeria/logo-casa.webp" width="140" alt="Marka i postacie 6" loading="lazy"></a></p>
+
+**Sale i obsada**
+
+<p align="center"><a href="assets/marca/ficha-reparto-v1.png"><img src="docs/assets/galeria/ficha-reparto.webp" width="640" alt="Sale i obsada 1" loading="lazy"></a></p>
+<p align="center"><a href="assets/marca/sala-puja.png"><img src="docs/assets/galeria/sala-puja.webp" width="200" alt="Sale i obsada 2" loading="lazy"></a> <a href="assets/marca/sala-portatil.png"><img src="docs/assets/galeria/sala-portatil.webp" width="200" alt="Sale i obsada 3" loading="lazy"></a> <a href="assets/marca/sala-giro.png"><img src="docs/assets/galeria/sala-giro.webp" width="200" alt="Sale i obsada 4" loading="lazy"></a></p>
+
+**Rozszerzenie w akcji**
+
+<p align="center"><a href="assets/concept/concepto-panel-sobre-anuncio.png"><img src="docs/assets/galeria/concepto-panel-sobre-anuncio.webp" width="640" alt="Makieta" loading="lazy"></a></p>
+<p align="center"><a href="assets/store/store-1-analizar.jpg"><img src="docs/assets/galeria/store-1-analizar.webp" width="210" alt="Rozszerzenie w akcji 1" loading="lazy"></a> <a href="assets/store/store-2-mapa-espana.jpg"><img src="docs/assets/galeria/store-2-mapa-espana.webp" width="210" alt="Rozszerzenie w akcji 2" loading="lazy"></a> <a href="assets/store/store-3-mapa-ortofoto.jpg"><img src="docs/assets/galeria/store-3-mapa-ortofoto.webp" width="210" alt="Rozszerzenie w akcji 3" loading="lazy"></a></p>
+
+<details>
+<summary><b>Za kulisami</b></summary>
+
+<p align="center"><a href="assets/marca/fotograma-02-v1.png"><img src="docs/assets/galeria/fotograma-02.webp" width="200" alt="Za kulisami 1" loading="lazy"></a> <a href="assets/marca/fotograma-03-v1.png"><img src="docs/assets/galeria/fotograma-03.webp" width="200" alt="Za kulisami 2" loading="lazy"></a></p>
+<p align="center"><a href="assets/marca/revision-referencias-v1.jpg"><img src="docs/assets/galeria/revision-referencias.webp" width="520" alt="Za kulisami 3" loading="lazy"></a></p>
+
+Filmy testowe: [1](assets/video/inmueblexus-50s-v1.mp4) · [2](assets/video/inmueblexus-escena-portatil-v1.mp4) · [3](assets/video/fotograma-prueba-01-animado-sin-audio.mp4)
+
+</details>
+
+<sub>Postacie fikcyjne. Nie przedstawiają żadnej prawdziwej osoby ani podmiotu.</sub>
+<!-- /galeria-universo -->
+
 <a id="a-stack"></a>
 
 <img src="docs/assets/ui/section-pl-5.svg" alt="TECHNOLOGIE" width="100%">
